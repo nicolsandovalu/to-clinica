@@ -228,13 +228,14 @@ interface PropsChipEstado {
   /** Glifo que acompaña siempre al texto. */
   readonly icono: string;
   readonly texto: string;
+  readonly style?: StyleProp<ViewStyle>;
 }
 
-export function ChipEstado({ variante, icono, texto }: PropsChipEstado) {
+export function ChipEstado({ variante, icono, texto, style }: PropsChipEstado) {
   const { texto: color, fondo } = coloresSemanticos[variante];
   return (
     <View
-      style={[estilos.chip, { backgroundColor: fondo, borderColor: color }]}
+      style={[estilos.chip, { backgroundColor: fondo, borderColor: color }, style]}
       accessible
       accessibilityRole="text"
       accessibilityLabel={`Estado: ${texto}`}

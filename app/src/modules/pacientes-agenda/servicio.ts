@@ -39,6 +39,40 @@ export async function listarCitasDelDia(
   return resultado.sort((a, b) => a.cita.fecha_hora.localeCompare(b.cita.fecha_hora));
 }
 
+/**
+ * Cita de hoy para «Registrar sesión ahora»: reutiliza una existente en lugar de crear otra cada vez.
+ * Prefiere la que aún no tiene sesión registrada; si no hay ninguna activa hoy, crea una.
+ */
+export async function obtenerOCrearCitaDeHoy(
+  repo: IRepositorioClinico,
+  pacienteId: string,
+  ahora: Date = new Date(),
+): Promise<Cita> {
+  const { desde, hasta } = limitesDelDia(ahora);
+  const deHoy = (await repo.listarCitasDePaciente(pacienteId))
+    .filter((c) => c.fecha_hora >= desde && c.fecha_hora < hasta && c.estado !== 'cancelada')
+    .sort((a, b) => b.fecha_hora.localeCompare(a.fecha_hora));
+  for (const cita of deHoy) {
+    if ((await repo.obtenerRegistroSesionPorCita(cita.id)) === null) return cita;
+  }
+  const reutilizable = deHoy[0];
+  if (reutilizable !== undefined) return reutilizable;
+  return repo.crearCita({ paciente_id: pacienteId, fecha_hora: ahora.toISOString() });
+}
+
+/** `true` si el paciente ya tiene una cita activa exactamente a esa hora. */
+export async function existeCitaIgual(
+  repo: IRepositorioClinico,
+  pacienteId: string,
+  fechaHoraIso: string,
+  excluirCitaId?: string,
+): Promise<boolean> {
+  const instante = new Date(fechaHoraIso).getTime();
+  return (await repo.listarCitasDePaciente(pacienteId)).some(
+    (c) => c.id !== excluirCitaId && c.estado !== 'cancelada' && new Date(c.fecha_hora).getTime() === instante,
+  );
+}
+
 function normalizar(texto: string): string {
   return texto
     .normalize('NFD')

@@ -28,6 +28,7 @@ export function mensajeErrorDictado(codigo: string): string {
     case 'terminado-solo':
       return 'El teléfono cerró el micrófono enseguida. Revisa que el español esté instalado para uso sin conexión en los ajustes de voz, o escribe con el teclado.';
     case 'aborted':
+    case 'client': // Android lo emite al cerrar el reconocedor; no es un fallo para la usuaria.
       return '';
     default:
       return `El dictado se detuvo (${codigo}). Puedes escribir con el teclado.`;

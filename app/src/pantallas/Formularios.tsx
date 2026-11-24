@@ -6,6 +6,7 @@ import {
   DatosFormularioPaciente,
   archivarPaciente,
   combinarFechaHora,
+  existeCitaIgual,
   guardarPacienteConApoderado,
 } from '../modules/pacientes-agenda/servicio';
 import { normalizarFecha, normalizarYValidarTelefonoChileno } from '../modules/pacientes-agenda/validaciones';
@@ -16,6 +17,8 @@ export const MENSAJES_FORMULARIO = {
   nombreObligatorio: 'Ingresa el nombre del paciente.',
   fechaNacimiento: 'Escribe una fecha real, por ejemplo 19-11-1996.',
   fechaHora: 'Ingresa una fecha (por ejemplo 25-11-2026) y una hora (HH:MM) válidas.',
+  apoderadoSinNombre: 'Escribe el nombre del apoderado para guardar su teléfono.',
+  citaDuplicada: 'Este paciente ya tiene una cita a esa hora.',
   guardar: 'No se pudo guardar. Inténtalo de nuevo.',
 } as const;
 
@@ -85,6 +88,10 @@ export function FormularioPaciente({
           ? MENSAJES_FORMULARIO.fechaNacimiento
           : null,
       telefono: tel.error,
+      apoderado:
+        apoderado.trim().length === 0 && tel.telefono !== null && tel.telefono.length > 0
+          ? MENSAJES_FORMULARIO.apoderadoSinNombre
+          : null,
     };
     setErrores(nuevos);
     if (Object.values(nuevos).some((e) => e !== null)) return;
@@ -135,7 +142,12 @@ export function FormularioPaciente({
       />
       <CampoTexto etiqueta="Motivo de consulta" value={motivo} onChangeText={setMotivo} multiline />
       <CampoTexto etiqueta="Antecedentes" value={antecedentes} onChangeText={setAntecedentes} multiline />
-      <CampoTexto etiqueta="Nombre del apoderado (opcional)" value={apoderado} onChangeText={setApoderado} />
+      <CampoTexto
+        etiqueta="Nombre del apoderado (opcional)"
+        value={apoderado}
+        onChangeText={setApoderado}
+        error={errores.apoderado}
+      />
       <CampoTexto
         etiqueta="Teléfono del apoderado (opcional)"
         ayuda="Formato +569XXXXXXXX"
@@ -210,6 +222,10 @@ export function FormularioCita({ repositorio, pacienteId, citaId, alTerminar, al
     setError(null);
     setOcupado(true);
     try {
+      if (await existeCitaIgual(repositorio, pacienteId, iso, citaId)) {
+        setError(MENSAJES_FORMULARIO.citaDuplicada);
+        return;
+      }
       if (citaId === undefined) await repositorio.crearCita({ paciente_id: pacienteId, fecha_hora: iso });
       else await repositorio.actualizarCita(citaId, { fecha_hora: iso });
       alTerminar();
@@ -240,7 +256,7 @@ export function FormularioCita({ repositorio, pacienteId, citaId, alTerminar, al
       <MensajeError mensaje={errorGeneral} />
       <CampoTexto
         etiqueta="Fecha"
-        ayuda="Día-mes-año, por ejemplo 19-11-1996"
+        ayuda="Día-mes-año, por ejemplo 25-11-2026"
         value={fecha}
         onChangeText={setFecha}
         keyboardType="numbers-and-punctuation"

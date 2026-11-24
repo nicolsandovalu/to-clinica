@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IRepositorioClinico } from '../data/repositorio';
 import type { GestorAcceso, EstadoAcceso } from '../modules/acceso/gestorAcceso';
 import type { MotorSync } from '../modules/sincronizacion/motorSync';
+import { obtenerOCrearCitaDeHoy } from '../modules/pacientes-agenda/servicio';
 import { conNotificacionDeCambios } from '../modules/sincronizacion/notificador';
 import { useSincronizacion } from '../modules/sincronizacion/useSincronizacion';
 import { BannerConexion } from '../ui/componentes';
@@ -60,6 +61,7 @@ export function Principal({ repositorio, motor, gestor, sesion, rutaInicial }: P
           repositorio={repo}
           alRegistrarSesion={(citaId) => setRuta({ pantalla: 'registro', citaId })}
           alIrAPacientes={irPacientes}
+          alEditarPaciente={(pacienteId) => setRuta({ pantalla: 'formPaciente', pacienteId })}
         />
       );
       break;
@@ -71,9 +73,9 @@ export function Principal({ repositorio, motor, gestor, sesion, rutaInicial }: P
           alEditar={(pacienteId) => setRuta({ pantalla: 'formPaciente', pacienteId })}
           alAgendar={(pacienteId) => setRuta({ pantalla: 'formCita', pacienteId })}
           alRegistrarAhora={(pacienteId) => {
-            void repo
-              .crearCita({ paciente_id: pacienteId, fecha_hora: new Date().toISOString() })
-              .then((cita) => setRuta({ pantalla: 'registro', citaId: cita.id }));
+            void obtenerOCrearCitaDeHoy(repo, pacienteId).then((cita) =>
+              setRuta({ pantalla: 'registro', citaId: cita.id }),
+            );
           }}
           alHistorial={(pacienteId) => setRuta({ pantalla: 'historial', pacienteId })}
           alBorrador={(pacienteId) => setRuta({ pantalla: 'borrador', pacienteId })}

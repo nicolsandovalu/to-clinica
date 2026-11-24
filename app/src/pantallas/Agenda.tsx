@@ -31,6 +31,8 @@ export interface PropsAgenda {
   readonly dia?: Date;
   /** Lleva a la lista de pacientes, desde donde se agendan las citas. */
   readonly alIrAPacientes?: () => void;
+  /** Abre la ficha en edición (para agregar el teléfono del apoderado). */
+  readonly alEditarPaciente?: (pacienteId: string) => void;
 }
 
 /** Fecha larga en español, por ejemplo «lunes 23 de noviembre». */
@@ -68,7 +70,7 @@ function SelectorEstado({
             testID={`estado-${estado}`}
             style={[estilos.chipTactil, seleccionado && estilos.chipSeleccionado]}
           >
-            <ChipEstado {...CHIPS_ESTADO_CITA[estado]} />
+            <ChipEstado {...CHIPS_ESTADO_CITA[estado]} style={estilos.chipLleno} />
           </Pressable>
         );
       })}
@@ -76,10 +78,11 @@ function SelectorEstado({
   );
 }
 
-export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes }: PropsAgenda) {
+export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes, alEditarPaciente }: PropsAgenda) {
   const [citas, setCitas] = useState<CitaConPaciente[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [recarga, setRecarga] = useState(0);
+  const [verCanceladas, setVerCanceladas] = useState(false);
 
   useEffect(() => {
     let activo = true;
@@ -120,15 +123,20 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes }: 
     }
   };
 
+  // Las canceladas se pliegan: no deben llenar la agenda del día.
+  const activas = citas.filter((c) => c.cita.estado !== 'cancelada');
+  const canceladas = citas.filter((c) => c.cita.estado === 'cancelada');
+  const visibles = verCanceladas ? citas : activas;
+
   return (
     <Pantalla testID="pantalla-agenda">
       <Titulo>Agenda de hoy</Titulo>
       <Text style={estilos.fecha} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA} testID="fecha-agenda">
         {formatearDia(dia ?? new Date())}
-        {citas.length > 0 ? ` (${citas.length === 1 ? '1 cita' : `${citas.length} citas`})` : ''}
+        {activas.length > 0 ? ` (${activas.length === 1 ? '1 cita' : `${activas.length} citas`})` : ''}
       </Text>
       <MensajeError mensaje={error} />
-      {citas.length === 0 ? (
+      {activas.length === 0 ? (
         <>
           <Parrafo>No hay citas para hoy.</Parrafo>
           <Parrafo>Para agendar una, abre un paciente y pulsa «Agendar cita».</Parrafo>
@@ -137,7 +145,7 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes }: 
           ) : null}
         </>
       ) : null}
-      {citas.map((item) => {
+      {visibles.map((item) => {
         const tieneTelefono = construirEnlaceConfirmacionWhatsApp(
           item.apoderado?.telefono,
           item.paciente.nombre,
@@ -181,11 +189,26 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes }: 
                 <Text style={estilos.aviso} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
                   {TEXTO_SIN_TELEFONO}
                 </Text>
+                {alEditarPaciente !== undefined ? (
+                  <BotonSecundario
+                    titulo="Agregar teléfono"
+                    accessibilityLabel={`Agregar teléfono del apoderado de ${item.paciente.nombre}`}
+                    onPress={() => alEditarPaciente(item.paciente.id)}
+                    testID={`agregar-telefono-${item.cita.id}`}
+                  />
+                ) : null}
               </>
             )}
           </Tarjeta>
         );
       })}
+      {canceladas.length > 0 ? (
+        <BotonSecundario
+          titulo={verCanceladas ? 'Ocultar canceladas' : `Ver canceladas (${canceladas.length})`}
+          onPress={() => setVerCanceladas((v) => !v)}
+          testID="agenda-alternar-canceladas"
+        />
+      ) : null}
     </Pantalla>
   );
 }
@@ -197,8 +220,11 @@ const estilos = StyleSheet.create({
   encabezadoCita: { flexDirection: 'row', alignItems: 'center', gap: espaciado.m },
   flexible: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: espaciado.s },
+  chipLleno: { alignSelf: 'stretch', justifyContent: 'center' },
   chipTactil: {
     minHeight: AREA_TACTIL_MINIMA,
+    flexBasis: '47%',
+    flexGrow: 1,
     justifyContent: 'center',
     padding: 2,
     borderRadius: 999,
