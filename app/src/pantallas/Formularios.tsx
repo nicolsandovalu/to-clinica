@@ -11,11 +11,14 @@ import {
 } from '../modules/pacientes-agenda/servicio';
 import { normalizarFecha, normalizarYValidarTelefonoChileno } from '../modules/pacientes-agenda/validaciones';
 import { BotonPrimario, BotonSecundario, CampoTexto } from '../ui/componentes';
+import { CampoFecha, CampoHora, aIsoFecha } from '../ui/selectoresFecha';
 import { MensajeError, Pantalla, Titulo } from './base';
 
 export const MENSAJES_FORMULARIO = {
   nombreObligatorio: 'Ingresa el nombre del paciente.',
   fechaNacimiento: 'Escribe una fecha real, por ejemplo 19-11-1996.',
+  fechaCita: 'Escribe una fecha real, por ejemplo 25-11-2026.',
+  hora: 'Escribe una hora entre 00:00 y 23:59, por ejemplo 14:30.',
   fechaHora: 'Ingresa una fecha (por ejemplo 25-11-2026) y una hora (HH:MM) válidas.',
   apoderadoSinNombre: 'Escribe el nombre del apoderado para guardar su teléfono.',
   citaDuplicada: 'Este paciente ya tiene una cita a esa hora.',
@@ -131,21 +134,23 @@ export function FormularioPaciente({
     <Pantalla testID="formulario-paciente">
       <Titulo>{pacienteId === undefined ? 'Nuevo paciente' : 'Editar paciente'}</Titulo>
       <MensajeError mensaje={errorGeneral} />
-      <CampoTexto etiqueta="Nombre del paciente" value={nombre} onChangeText={setNombre} error={errores.nombre} />
-      <CampoTexto
+      <CampoTexto etiqueta="Nombre del paciente" value={nombre} onChangeText={setNombre} maxLength={200} autoCapitalize="words" error={errores.nombre} />
+      <CampoFecha
         etiqueta="Fecha de nacimiento (opcional)"
-        ayuda="Día-mes-año, por ejemplo 19-11-1996"
-        value={nacimiento}
-        onChangeText={setNacimiento}
+        valor={normalizarFecha(nacimiento) ?? ''}
+        alCambiar={setNacimiento}
         error={errores.nacimiento}
-        keyboardType="numbers-and-punctuation"
+        maximo={new Date()}
+        opcional
+        testID="fecha-nacimiento"
       />
-      <CampoTexto etiqueta="Motivo de consulta" value={motivo} onChangeText={setMotivo} multiline />
-      <CampoTexto etiqueta="Antecedentes" value={antecedentes} onChangeText={setAntecedentes} multiline />
+      <CampoTexto etiqueta="Motivo de consulta" value={motivo} onChangeText={setMotivo} maxLength={2000} multiline />
+      <CampoTexto etiqueta="Antecedentes" value={antecedentes} onChangeText={setAntecedentes} maxLength={5000} multiline />
       <CampoTexto
         etiqueta="Nombre del apoderado (opcional)"
         value={apoderado}
         onChangeText={setApoderado}
+        maxLength={200}
         error={errores.apoderado}
       />
       <CampoTexto
@@ -155,6 +160,7 @@ export function FormularioPaciente({
         onChangeText={setTelefono}
         error={errores.telefono}
         keyboardType="phone-pad"
+        maxLength={12}
       />
       <BotonPrimario titulo="Guardar" onPress={() => void guardar()} cargando={ocupado} />
       {pacienteId !== undefined ? (
@@ -182,9 +188,7 @@ export interface PropsFormularioCita {
 }
 
 function fechaDeHoy(): string {
-  const h = new Date();
-  const dos = (n: number) => String(n).padStart(2, '0');
-  return `${dos(h.getDate())}-${dos(h.getMonth() + 1)}-${h.getFullYear()}`;
+  return aIsoFecha(new Date());
 }
 
 export function FormularioCita({ repositorio, pacienteId, citaId, alTerminar, alVolver }: PropsFormularioCita) {
@@ -254,21 +258,13 @@ export function FormularioCita({ repositorio, pacienteId, citaId, alTerminar, al
     <Pantalla testID="formulario-cita">
       <Titulo>{citaId === undefined ? 'Agendar cita' : 'Editar cita'}</Titulo>
       <MensajeError mensaje={errorGeneral} />
-      <CampoTexto
+      <CampoFecha
         etiqueta="Fecha"
-        ayuda="Día-mes-año, por ejemplo 25-11-2026"
-        value={fecha}
-        onChangeText={setFecha}
-        keyboardType="numbers-and-punctuation"
+        valor={normalizarFecha(fecha) ?? ''}
+        alCambiar={setFecha}
+        testID="cita-fecha"
       />
-      <CampoTexto
-        etiqueta="Hora"
-        ayuda="Formato HH:MM, 24 horas"
-        value={hora}
-        onChangeText={setHora}
-        error={error}
-        keyboardType="numbers-and-punctuation"
-      />
+      <CampoHora etiqueta="Hora" valor={hora} alCambiar={setHora} error={error} testID="cita-hora" />
       <BotonPrimario titulo="Guardar cita" onPress={() => void guardar()} cargando={ocupado} />
       {citaId !== undefined ? (
         <BotonSecundario

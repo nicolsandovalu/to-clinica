@@ -6,6 +6,7 @@ import { mensajeErrorDictado } from '../src/modules/registro/dictado';
 import { existeCitaIgual, obtenerOCrearCitaDeHoy } from '../src/modules/pacientes-agenda/servicio';
 import { Agenda } from '../src/pantallas/Agenda';
 import { FormularioCita, FormularioPaciente, MENSAJES_FORMULARIO } from '../src/pantallas/Formularios';
+import { elegirEnSelector } from './ayudas/selectores';
 import { crearRepositorioMemoria } from './ayudas/entorno';
 
 const AHORA = new Date(2026, 10, 24, 11, 40);
@@ -65,8 +66,8 @@ describe('«Registrar sesión ahora» no multiplica citas', () => {
     const terminar = jest.fn();
     await render(<FormularioCita repositorio={repo} pacienteId={paciente.id} alTerminar={terminar} alVolver={jest.fn()} />);
     const guardar = async () => {
-      await fireEvent.changeText(screen.getByLabelText(/^Fecha/), '25-11-2026');
-      await fireEvent.changeText(screen.getByLabelText(/^Hora/), '12:00');
+      await elegirEnSelector('cita-fecha', new Date(2026, 10, 25));
+      await elegirEnSelector('cita-hora', new Date(2026, 10, 25, 12, 0));
       await fireEvent.press(screen.getByRole('button', { name: 'Guardar cita' }));
     };
     await guardar();

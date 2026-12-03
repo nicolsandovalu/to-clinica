@@ -45,3 +45,41 @@ export function normalizarFecha(entrada: string): string | null {
   }
   return `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
+
+/**
+ * Ayuda al escribir una fecha (O-02): si el texto son solo dígitos, inserta los guiones
+ * y deja DD-MM-AAAA. Si la persona ya escribió un separador, no toca el texto.
+ * Borrar con la tecla de retroceso funciona: "28-" tiene separador y queda como está.
+ */
+export function autoformatearFecha(texto: string): string {
+  if (/\D/.test(texto)) return texto;
+  const d = texto.slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}-${d.slice(2)}`;
+  return `${d.slice(0, 2)}-${d.slice(2, 4)}-${d.slice(4)}`;
+}
+
+/** Igual que la fecha: con solo dígitos, inserta los dos puntos y deja HH:MM. */
+export function autoformatearHora(texto: string): string {
+  if (/\D/.test(texto)) return texto;
+  const d = texto.slice(0, 4);
+  return d.length <= 2 ? d : `${d.slice(0, 2)}:${d.slice(2)}`;
+}
+
+export function horaValida(texto: string): boolean {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(texto.trim());
+}
+
+/** Validación al instante: solo habla cuando el texto ya tiene el largo de una fecha completa. */
+export function errorFechaAlEscribir(texto: string, mensaje: string): string | null {
+  const t = texto.trim();
+  if (t.length < 10) return null;
+  return normalizarFecha(t) === null ? mensaje : null;
+}
+
+/** Validación al instante de la hora: espera a tener cinco caracteres (HH:MM). */
+export function errorHoraAlEscribir(texto: string, mensaje: string): string | null {
+  const t = texto.trim();
+  if (t.length < 5) return null;
+  return horaValida(t) ? null : mensaje;
+}

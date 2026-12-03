@@ -3,8 +3,9 @@
  * - área táctil mínima de 48x48 en todo elemento interactivo;
  * - `accessibilityRole` y `accessibilityLabel` explícitos;
  * - los estados se comunican con ícono + texto, nunca solo con color.
- * Los íconos son glifos decorativos ocultos al lector de pantalla: el texto lleva el significado.
+ * Los íconos (Ionicons) son decorativos y están ocultos al lector de pantalla: el texto lleva el significado.
  */
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -26,20 +27,24 @@ import {
   colores,
   coloresSemanticos,
   espaciado,
+  fuentes,
   radios,
+  sombraTarjeta,
   tipografia,
 } from './tema';
 
-function Icono({ glifo, color }: { glifo: string; color: string }) {
+export type NombreIcono = React.ComponentProps<typeof Ionicons>['name'];
+
+/** Ícono vectorial decorativo: oculto al lector de pantalla, el texto lleva el significado. */
+export function Icono({ nombre, color, tamano = 16 }: { nombre: NombreIcono; color: string; tamano?: number }) {
   return (
-    <Text
-      style={[estilos.icono, { color }]}
+    <Ionicons
+      name={nombre}
+      size={tamano}
+      color={color}
       accessibilityElementsHidden
       importantForAccessibility="no"
-      maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
-    >
-      {glifo}
-    </Text>
+    />
   );
 }
 
@@ -81,6 +86,8 @@ interface PropsBoton {
   readonly cargando?: boolean;
   /** Para pestañas de navegación: indica a los lectores de pantalla cuál está activa. */
   readonly seleccionado?: boolean;
+  /** Ícono vectorial a la izquierda del título. */
+  readonly icono?: NombreIcono;
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
 }
@@ -115,6 +122,7 @@ function Boton({ variante, ...props }: PropsBoton & { variante: 'primario' | 'se
       ]}
     >
       {props.cargando === true ? <ActivityIndicator color={colorTexto} /> : null}
+      {props.icono !== undefined ? <Icono nombre={props.icono} color={colorTexto} tamano={18} /> : null}
       <Text
         style={[estilos.textoBoton, { color: colorTexto }]}
         maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
@@ -173,7 +181,7 @@ export function CampoTexto({ etiqueta, error, ayuda, ...resto }: PropsCampoTexto
       />
       {hayError ? (
         <View style={estilos.filaMensaje} accessible accessibilityRole="alert" accessibilityLiveRegion="polite">
-          <Icono glifo="⚠" color={colores.error} />
+          <Icono nombre="warning-outline" color={colores.error} />
           <Text style={estilos.textoError} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
             {error}
           </Text>
@@ -225,8 +233,8 @@ export function Tarjeta(props: PropsTarjeta) {
 
 interface PropsChipEstado {
   readonly variante: VarianteSemantica;
-  /** Glifo que acompaña siempre al texto. */
-  readonly icono: string;
+  /** Ícono que acompaña siempre al texto. */
+  readonly icono: NombreIcono;
   readonly texto: string;
   readonly style?: StyleProp<ViewStyle>;
 }
@@ -240,8 +248,12 @@ export function ChipEstado({ variante, icono, texto, style }: PropsChipEstado) {
       accessibilityRole="text"
       accessibilityLabel={`Estado: ${texto}`}
     >
-      <Icono glifo={icono} color={color} />
-      <Text style={[estilos.textoChip, { color }]} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
+      <Icono nombre={icono} color={color} tamano={14} />
+      <Text
+        style={[estilos.textoChip, { color }]}
+        numberOfLines={1}
+        maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
+      >
         {texto}
       </Text>
     </View>
@@ -249,10 +261,10 @@ export function ChipEstado({ variante, icono, texto, style }: PropsChipEstado) {
 }
 
 export const CHIPS_ESTADO_CITA: Record<EstadoCita, PropsChipEstado> = {
-  pendiente: { variante: 'advertencia', icono: '◷', texto: 'Pendiente' },
-  confirmada: { variante: 'exito', icono: '✓', texto: 'Confirmada' },
-  cancelada: { variante: 'error', icono: '✕', texto: 'Cancelada' },
-  sin_respuesta: { variante: 'neutro', icono: '?', texto: 'Sin respuesta' },
+  pendiente: { variante: 'advertencia', icono: 'time-outline', texto: 'Pendiente' },
+  confirmada: { variante: 'exito', icono: 'checkmark-circle-outline', texto: 'Confirmada' },
+  cancelada: { variante: 'error', icono: 'close-circle-outline', texto: 'Cancelada' },
+  sin_respuesta: { variante: 'neutro', icono: 'help-circle-outline', texto: 'Sin respuesta' },
 };
 
 export function ChipEstadoCita({ estado }: { estado: EstadoCita }) {
@@ -277,10 +289,10 @@ export function mensajeBannerConexion({ conectado, pendientes }: PropsBannerCone
   return pendientes > 0 ? `Sincronizando ${cambios}…` : 'Todo sincronizado.';
 }
 
-/** Tiempo que se muestra «Todo sincronizado» antes de ocultarse solo. */
-export const TIEMPO_AVISO_SINCRONIZADO_MS = 4000;
+/** Tiempo que se muestra «Sincronizado» antes de ocultarse solo. */
+export const TIEMPO_AVISO_SINCRONIZADO_MS = 2000;
 
-/** Aviso verde que desaparece solo; se vuelve a montar cada vez que todo queda al día. */
+/** Aviso que desaparece solo; se vuelve a montar cada vez que todo queda al día. */
 function AvisoAlDia({ children }: { children: React.ReactNode }) {
   const [oculto, setOculto] = useState(false);
   useEffect(() => {
@@ -290,38 +302,41 @@ function AvisoAlDia({ children }: { children: React.ReactNode }) {
   return oculto ? null : <>{children}</>;
 }
 
-export function BannerConexion(props: PropsBannerConexion) {
-  const aviso = <AvisoConexion {...props} />;
+/**
+ * Indicador compacto tipo píldora para el encabezado (no empuja el contenido):
+ * «Sincronizado» se oculta solo a los 2 s; «Sin conexión» y «Sincronizando» permanecen.
+ */
+export function IndicadorSincronizacion(props: PropsBannerConexion) {
+  const aviso = <PildoraSync {...props} />;
   return props.conectado && props.pendientes === 0 ? <AvisoAlDia>{aviso}</AvisoAlDia> : aviso;
 }
 
-function AvisoConexion(props: PropsBannerConexion) {
+function PildoraSync(props: PropsBannerConexion) {
   const variante: VarianteSemantica = !props.conectado
     ? 'advertencia'
     : props.pendientes > 0
       ? 'info'
       : 'exito';
-  const icono = !props.conectado ? '⚠' : props.pendientes > 0 ? '↻' : '✓';
+  const texto = !props.conectado ? 'Sin conexión' : props.pendientes > 0 ? 'Sincronizando' : 'Sincronizado';
   const { texto: color, fondo } = coloresSemanticos[variante];
-  const mensaje = mensajeBannerConexion(props);
   return (
     <View
-      style={[estilos.banner, { backgroundColor: fondo, borderColor: color }]}
+      style={[estilos.pildora, { backgroundColor: fondo }]}
       accessible
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      accessibilityLabel={mensaje}
+      accessibilityLabel={mensajeBannerConexion(props)}
+      testID="indicador-sync"
     >
-      <Icono glifo={icono} color={color} />
-      <Text style={[estilos.textoBanner, { color }]} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
-        {mensaje}
+      <View style={[estilos.punto, { backgroundColor: color }]} />
+      <Text style={[estilos.textoPildora, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+        {texto}
       </Text>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  icono: { ...tipografia.cuerpoDestacado },
   boton: {
     minHeight: AREA_TACTIL_MINIMA,
     minWidth: AREA_TACTIL_MINIMA,
@@ -329,7 +344,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: espaciado.s,
-    paddingHorizontal: espaciado.xl,
+    paddingHorizontal: espaciado.l,
     paddingVertical: espaciado.m,
     borderRadius: radios.m,
     borderWidth: 1,
@@ -345,9 +360,9 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.deshabilitadoFondo,
     borderColor: colores.deshabilitadoFondo,
   },
-  textoBoton: { ...tipografia.cuerpoDestacado, textAlign: 'center' },
+  textoBoton: { ...tipografia.cuerpoDestacado, textAlign: 'center', flexShrink: 1 },
   avatar: { alignItems: 'center', justifyContent: 'center', backgroundColor: colores.avatarFondo },
-  textoAvatar: { fontWeight: '700', color: colores.avatarTexto },
+  textoAvatar: { fontFamily: fuentes.negrita, color: colores.avatarTexto },
   campo: { gap: espaciado.xs },
   etiqueta: { ...tipografia.etiqueta, color: colores.texto },
   entrada: {
@@ -375,11 +390,7 @@ const estilos = StyleSheet.create({
     borderColor: colores.bordeSuave,
     backgroundColor: colores.superficie,
     gap: espaciado.s,
-    elevation: 1,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
+    ...sombraTarjeta,
   },
   tarjetaPresionada: { backgroundColor: colores.infoFondo },
   chip: {
@@ -387,20 +398,21 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: espaciado.xs,
+    flexShrink: 0,
     paddingHorizontal: espaciado.m,
     paddingVertical: espaciado.xs,
     borderRadius: radios.completo,
     borderWidth: 1,
   },
-  textoChip: { ...tipografia.etiqueta },
-  banner: {
+  textoChip: { ...tipografia.etiqueta, flexShrink: 0 },
+  pildora: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: espaciado.s,
     paddingHorizontal: espaciado.m,
-    paddingVertical: espaciado.s,
-    borderRadius: radios.m,
-    borderWidth: 1,
+    paddingVertical: espaciado.xs,
+    borderRadius: radios.completo,
   },
-  textoBanner: { ...tipografia.auxiliar, flex: 1 },
+  punto: { width: 8, height: 8, borderRadius: 4 },
+  textoPildora: { ...tipografia.etiqueta, fontSize: 12, lineHeight: 16 },
 });

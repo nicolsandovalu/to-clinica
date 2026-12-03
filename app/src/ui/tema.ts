@@ -8,7 +8,7 @@ export const colores = {
   primario: '#155E75',
   primarioPresionado: '#0E4557',
   sobrePrimario: '#FFFFFF',
-  fondo: '#F7F8FA',
+  fondo: '#F8FAFC',
   superficie: '#FFFFFF',
   texto: '#1F2937',
   textoSecundario: '#4B5563',
@@ -31,6 +31,8 @@ export const colores = {
   infoFondo: '#DBEAFE',
   neutro: '#374151',
   neutroFondo: '#E5E7EB',
+  /** Fondo detrás de los modales. */
+  telon: 'rgba(15, 23, 42, 0.45)',
 } as const;
 
 export type VarianteSemantica = 'exito' | 'advertencia' | 'error' | 'info' | 'neutro';
@@ -43,14 +45,34 @@ export const coloresSemanticos: Record<VarianteSemantica, { texto: string; fondo
   neutro: { texto: colores.neutro, fondo: colores.neutroFondo },
 };
 
+/**
+ * Inter (cargada con `expo-font` en `App.tsx`). Con fuentes personalizadas Android no
+ * deriva el grosor desde `fontWeight`, por eso cada grosor es una familia distinta.
+ */
+export const fuentes = {
+  regular: 'Inter_400Regular',
+  medio: 'Inter_500Medium',
+  seminegrita: 'Inter_600SemiBold',
+  negrita: 'Inter_700Bold',
+} as const;
+
 /** Tamaños en puntos escalables: respetan el tamaño de fuente del sistema. */
 export const tipografia = {
-  titulo: { fontSize: 24, lineHeight: 32, fontWeight: '700' },
-  subtitulo: { fontSize: 20, lineHeight: 28, fontWeight: '600' },
-  cuerpo: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
-  cuerpoDestacado: { fontSize: 16, lineHeight: 24, fontWeight: '600' },
-  etiqueta: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
-  auxiliar: { fontSize: 14, lineHeight: 20, fontWeight: '400' },
+  titulo: { fontSize: 24, lineHeight: 32, fontFamily: fuentes.negrita },
+  subtitulo: { fontSize: 20, lineHeight: 28, fontFamily: fuentes.seminegrita },
+  cuerpo: { fontSize: 16, lineHeight: 24, fontFamily: fuentes.regular },
+  cuerpoDestacado: { fontSize: 16, lineHeight: 24, fontFamily: fuentes.seminegrita },
+  etiqueta: { fontSize: 14, lineHeight: 20, fontFamily: fuentes.seminegrita },
+  auxiliar: { fontSize: 14, lineHeight: 20, fontFamily: fuentes.regular },
+} as const;
+
+/** Sombra sutil de las tarjetas y bordes suaves en lugar de contornos pesados. */
+export const sombraTarjeta = {
+  elevation: 2,
+  shadowColor: '#0F172A',
+  shadowOpacity: 0.05,
+  shadowRadius: 6,
+  shadowOffset: { width: 0, height: 2 },
 } as const;
 
 /** Tope de escalado para que la interfaz siga siendo utilizable con fuentes muy grandes. */

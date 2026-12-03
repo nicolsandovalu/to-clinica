@@ -1,0 +1,16 @@
+(node:61) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PI-01 cola vaciada en 335 ms
+PASS __tests__/integracionPI.test.ts
+  integración app - API - PostgreSQL
+    ✓ PI-01a sin red conserva los 20 registros pendientes (4 ms)
+    ✓ PI-01b con red y servidor detenido siguen pendientes (9 ms)
+    ✓ PI-01c al volver el servidor la cola llega a 0 en 120 s o menos (335 ms)
+    ✓ PI-02 reenviar la misma operación no duplica (215 ms)
+    ✓ PI-03 un repositorio vacío recupera el 100 % de lo sincronizado (88 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        1.925 s
+Ran all test suites matching integracionPI.

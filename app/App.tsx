@@ -1,3 +1,10 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -51,6 +58,14 @@ function ContenidoDesbloqueado({ servicios }: { servicios: Servicios }) {
 
 export default function App() {
   const [servicios] = useState(crearServicios);
+  const [fuentesListas, errorFuentes] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  // Si Inter falla al cargar se sigue con la fuente del sistema en vez de bloquear la app.
+  if (!fuentesListas && errorFuentes === null) return null;
   return (
     <SafeAreaProvider>
       <ProveedorAcceso gestor={servicios.gestor}>

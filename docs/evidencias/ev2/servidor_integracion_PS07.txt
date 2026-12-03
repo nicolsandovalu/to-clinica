@@ -1,0 +1,13 @@
+[27/Nov/2026 15:15:42] "POST /api/cuentas/login/ HTTP/1.1" 200 104
+sincronizar usuaria=1 operaciones=41 aplicadas=41 duplicadas=0 conflictos=0 rechazadas=0
+[27/Nov/2026 15:15:42] "POST /api/clinica/sincronizar/ HTTP/1.1" 200 4157
+sincronizar usuaria=1 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+[27/Nov/2026 15:15:42] "POST /api/clinica/sincronizar/ HTTP/1.1" 200 117
+sincronizar usuaria=1 operaciones=1 aplicadas=0 duplicadas=1 conflictos=0 rechazadas=0
+[27/Nov/2026 15:15:43] "POST /api/clinica/sincronizar/ HTTP/1.1" 200 118
+restaurar usuaria=1
+[27/Nov/2026 15:15:43] "GET /api/clinica/restaurar/ HTTP/1.1" 200 10830
+sincronizar usuaria=1 operaciones=1 aplicadas=0 duplicadas=1 conflictos=0 rechazadas=0
+[27/Nov/2026 15:15:43] "POST /api/clinica/sincronizar/ HTTP/1.1" 200 118
+restaurar usuaria=1
+[27/Nov/2026 15:15:43] "GET /api/clinica/restaurar/ HTTP/1.1" 200 10830

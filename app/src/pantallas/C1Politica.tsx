@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SECCIONES_POLITICA, VERSION_POLITICA } from '../modules/acceso/politica';
-import { BotonPrimario, Tarjeta } from '../ui/componentes';
+import { BotonPrimario, Icono, Tarjeta } from '../ui/componentes';
 import { AREA_TACTIL_MINIMA, ESCALA_FUENTE_MAXIMA, colores, espaciado, tipografia } from '../ui/tema';
 import { MensajeError, Pantalla, Parrafo, Subtitulo, Titulo } from './base';
 
@@ -38,9 +38,7 @@ export function C1Politica({ ocupada, error, alAceptar }: Props) {
         testID="casilla-politica"
       >
         <View style={[estilos.caja, marcada && estilos.cajaMarcada]}>
-          <Text style={estilos.marca} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
-            {marcada ? '✓' : ''}
-          </Text>
+          {marcada ? <Icono nombre="checkmark" color={colores.sobrePrimario} tamano={18} /> : null}
         </View>
         <Text style={estilos.textoCasilla} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
           He leído y acepto la Política de Privacidad
@@ -77,6 +75,5 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.superficie,
   },
   cajaMarcada: { backgroundColor: colores.primario, borderColor: colores.primario },
-  marca: { ...tipografia.cuerpoDestacado, color: colores.sobrePrimario },
   textoCasilla: { ...tipografia.cuerpo, color: colores.texto, flex: 1 },
 });

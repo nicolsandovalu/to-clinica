@@ -2,10 +2,11 @@
  * Política de Privacidad mostrada en C1. Al cambiar el texto se debe subir
  * `VERSION_POLITICA`: la app volverá a exigir la aceptación (AUT-08).
  *
- * BORRADOR: el contenido debe ser revisado por la profesional responsable
- * (y, idealmente, asesoría legal) antes de publicar la app.
+ * Versión 1.1 (02-12-2026): declara los proveedores de infraestructura (Render y Neon)
+ * y la transferencia internacional de datos. No contó con revisión legal externa: la
+ * responsable de su contenido es la profesional tratante que usa la app.
  */
-export const VERSION_POLITICA = '1.0';
+export const VERSION_POLITICA = '1.1';
 
 export interface SeccionPolitica {
   readonly titulo: string;
@@ -29,7 +30,8 @@ export const SECCIONES_POLITICA: readonly SeccionPolitica[] = [
   {
     titulo: '3. Dónde se guardan y cómo se protegen',
     parrafos: [
-      'Los datos se guardan cifrados en este teléfono y se respaldan, mediante conexión cifrada, en un servidor propio al que solo accede tu cuenta.',
+      'Los datos se guardan cifrados en este teléfono. Como respaldo, se envían mediante conexión cifrada (HTTPS) a un servidor del proyecto alojado en Render, que guarda la información en una base de datos PostgreSQL de Neon ubicada en São Paulo (Brasil). Solo tu cuenta puede ver tus datos.',
+      'Por eso tus datos se almacenan fuera de Chile. Render y Neon son proveedores de infraestructura: guardan la información cifrada, pero no la usan para otros fines.',
       'La aplicación se bloquea con la huella, el rostro o el PIN del teléfono al abrirla, tras 5 minutos sin uso o tras 60 segundos en segundo plano.',
     ],
   },
@@ -42,13 +44,13 @@ export const SECCIONES_POLITICA: readonly SeccionPolitica[] = [
   {
     titulo: '5. Con quién se comparten',
     parrafos: [
-      'Con nadie. No se usan servicios de inteligencia artificial en la nube ni se entregan datos a terceros. Los mensajes a apoderados se abren en WhatsApp sin incluir información clínica y eres tú quien decide enviarlos.',
+      'No se venden ni se ceden datos a terceros, y no se usan servicios de inteligencia artificial en la nube. Solo participan Render y Neon, como proveedores de almacenamiento y respaldo (sección 3). Los mensajes a apoderados se abren en WhatsApp sin incluir información clínica y eres tú quien decide enviarlos.',
     ],
   },
   {
     titulo: '6. Tu responsabilidad',
     parrafos: [
-      'Como profesional eres responsable de contar con el consentimiento de pacientes o apoderados para registrar sus datos, de mantener el bloqueo de pantalla del teléfono activado y de no compartir tu contraseña.',
+      'Como profesional eres responsable de contar con el consentimiento de pacientes o apoderados para registrar sus datos, informarles que el respaldo se guarda en servidores fuera de Chile, mantener el bloqueo de pantalla del teléfono activado y no compartir tu contraseña.',
     ],
   },
 ];

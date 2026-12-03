@@ -57,6 +57,11 @@ class Cita(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["paciente", "fecha_hora"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(estado__in=ESTADOS_CITA), name="cita_estado_valido"
+            )
+        ]
 
 
 class RegistroSesion(models.Model):

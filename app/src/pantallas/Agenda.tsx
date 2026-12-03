@@ -1,6 +1,6 @@
 /** E2 — Agenda: citas del día, estado editable en 1 toque, registro de sesión y confirmación por WhatsApp. */
 import React, { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { IRepositorioClinico } from '../data/repositorio';
 import { ESTADOS_CITA, EstadoCita } from '../data/tipos';
@@ -15,9 +15,18 @@ import {
   Avatar,
   CHIPS_ESTADO_CITA,
   ChipEstado,
+  Icono,
   Tarjeta,
 } from '../ui/componentes';
-import { AREA_TACTIL_MINIMA, ESCALA_FUENTE_MAXIMA, colores, espaciado, tipografia } from '../ui/tema';
+import {
+  AREA_TACTIL_MINIMA,
+  ESCALA_FUENTE_MAXIMA,
+  colores,
+  espaciado,
+  fuentes,
+  radios,
+  tipografia,
+} from '../ui/tema';
 import { MensajeError, Pantalla, Parrafo, Titulo } from './base';
 
 export const TEXTO_SIN_TELEFONO = 'Agregar teléfono del apoderado';
@@ -45,36 +54,72 @@ function horaLocal(fechaHora: string): string {
   return formatearFechaHoraCita(fechaHora).split(' a las ')[1] ?? '';
 }
 
-function SelectorEstado({
+/** Insignia con el estado actual; al tocarla abre una hoja inferior para elegir el nuevo estado. */
+function InsigniaEstado({
+  citaId,
   actual,
   alCambiar,
   nombrePaciente,
 }: {
+  citaId: string;
   actual: EstadoCita;
   alCambiar: (estado: EstadoCita) => void;
   nombrePaciente: string;
 }) {
+  const [abierta, setAbierta] = useState(false);
   return (
-    <View style={estilos.chips} accessibilityRole="radiogroup">
-      {ESTADOS_CITA.map((estado) => {
-        const seleccionado = estado === actual;
-        return (
-          <Pressable
-            key={estado}
-            onPress={() => {
-              if (!seleccionado) alCambiar(estado);
-            }}
-            accessibilityRole="radio"
-            accessibilityLabel={`${CHIPS_ESTADO_CITA[estado].texto}, cita de ${nombrePaciente}`}
-            accessibilityState={{ selected: seleccionado }}
-            testID={`estado-${estado}`}
-            style={[estilos.chipTactil, seleccionado && estilos.chipSeleccionado]}
-          >
-            <ChipEstado {...CHIPS_ESTADO_CITA[estado]} style={estilos.chipLleno} />
+    <>
+      <Pressable
+        onPress={() => setAbierta(true)}
+        accessibilityRole="button"
+        accessibilityLabel={`Estado: ${CHIPS_ESTADO_CITA[actual].texto}, cita de ${nombrePaciente}`}
+        accessibilityHint="Toca para cambiar el estado"
+        testID={`badge-estado-${citaId}`}
+        hitSlop={6}
+        style={estilos.insignia}
+      >
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <ChipEstado {...CHIPS_ESTADO_CITA[actual]} />
+        </View>
+        <Icono nombre="chevron-down" color={colores.textoSecundario} tamano={16} />
+      </Pressable>
+      <Modal visible={abierta} transparent animationType="slide" onRequestClose={() => setAbierta(false)}>
+        <Pressable
+          style={estilos.telon}
+          onPress={() => setAbierta(false)}
+          accessibilityLabel="Cerrar sin cambiar el estado"
+          accessibilityRole="button"
+        >
+          <Pressable style={estilos.hoja} onPress={() => undefined} accessible={false}>
+            <Text style={estilos.tituloHoja} accessibilityRole="header" maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
+              Estado de la cita de {nombrePaciente}
+            </Text>
+            {ESTADOS_CITA.map((estado) => {
+              const seleccionado = estado === actual;
+              return (
+                <Pressable
+                  key={estado}
+                  onPress={() => {
+                    setAbierta(false);
+                    if (!seleccionado) alCambiar(estado);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${CHIPS_ESTADO_CITA[estado].texto}, cita de ${nombrePaciente}`}
+                  accessibilityState={{ selected: seleccionado }}
+                  testID={`estado-${estado}`}
+                  style={[estilos.opcionEstado, seleccionado && estilos.opcionEstadoActiva]}
+                >
+                  <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                    <ChipEstado {...CHIPS_ESTADO_CITA[estado]} />
+                  </View>
+                  {seleccionado ? <Icono nombre="checkmark" color={colores.primario} tamano={20} /> : null}
+                </Pressable>
+              );
+            })}
           </Pressable>
-        );
-      })}
-    </View>
+        </Pressable>
+      </Modal>
+    </>
   );
 }
 
@@ -154,25 +199,33 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes, al
         return (
           <Tarjeta key={item.cita.id} testID={`cita-${item.cita.id}`}>
             <View style={estilos.encabezadoCita}>
+              <Text style={estilos.hora} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
+                {horaLocal(item.cita.fecha_hora)}
+              </Text>
+              <InsigniaEstado
+                citaId={item.cita.id}
+                actual={item.cita.estado}
+                nombrePaciente={item.paciente.nombre}
+                alCambiar={(estado) => void cambiarEstado(item.cita.id, estado)}
+              />
+            </View>
+            <View style={estilos.filaPaciente}>
               <Avatar nombre={item.paciente.nombre} />
-              <Text style={[estilos.hora, estilos.flexible]} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
-                {horaLocal(item.cita.fecha_hora)} · {item.paciente.nombre}
+              <Text style={[estilos.nombre, estilos.flexible]} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
+                {item.paciente.nombre}
               </Text>
             </View>
-            <SelectorEstado
-              actual={item.cita.estado}
-              nombrePaciente={item.paciente.nombre}
-              alCambiar={(estado) => void cambiarEstado(item.cita.id, estado)}
-            />
             <BotonPrimario
               titulo="Registrar sesión"
+              icono="mic-outline"
               accessibilityLabel={`Registrar sesión de ${item.paciente.nombre}`}
               onPress={() => alRegistrarSesion(item.cita.id)}
               testID={`registrar-${item.cita.id}`}
             />
             {tieneTelefono ? (
               <BotonSecundario
-                titulo="Solicitar confirmación"
+                titulo="Confirmar por WhatsApp"
+                icono="logo-whatsapp"
                 accessibilityLabel={`Solicitar confirmación a ${item.paciente.nombre} por WhatsApp`}
                 onPress={() => void solicitarConfirmacion(item)}
                 testID={`confirmar-${item.cita.id}`}
@@ -180,7 +233,8 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes, al
             ) : (
               <>
                 <BotonSecundario
-                  titulo="Solicitar confirmación"
+                  titulo="Confirmar por WhatsApp"
+                  icono="logo-whatsapp"
                   accessibilityHint={TEXTO_SIN_TELEFONO}
                   deshabilitado
                   onPress={() => undefined}
@@ -216,20 +270,37 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes, al
 const estilos = StyleSheet.create({
   aviso: { ...tipografia.auxiliar, color: colores.textoSecundario },
   fecha: { ...tipografia.cuerpo, color: colores.textoSecundario },
-  hora: { ...tipografia.subtitulo, color: colores.texto },
-  encabezadoCita: { flexDirection: 'row', alignItems: 'center', gap: espaciado.m },
+  hora: { fontFamily: fuentes.negrita, fontSize: 28, lineHeight: 36, color: colores.primario },
+  nombre: { ...tipografia.cuerpoDestacado, color: colores.texto },
+  encabezadoCita: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espaciado.m },
+  filaPaciente: { flexDirection: 'row', alignItems: 'center', gap: espaciado.m },
   flexible: { flex: 1 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: espaciado.s },
-  chipLleno: { alignSelf: 'stretch', justifyContent: 'center' },
-  chipTactil: {
+  insignia: {
     minHeight: AREA_TACTIL_MINIMA,
-    flexBasis: '47%',
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 2,
-    borderRadius: 999,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+    gap: espaciado.xs,
   },
-  chipSeleccionado: { borderColor: colores.foco },
+  telon: { flex: 1, justifyContent: 'flex-end', backgroundColor: colores.telon },
+  hoja: {
+    gap: espaciado.s,
+    padding: espaciado.l,
+    paddingBottom: espaciado.xxl,
+    borderTopLeftRadius: radios.l,
+    borderTopRightRadius: radios.l,
+    backgroundColor: colores.superficie,
+  },
+  tituloHoja: { ...tipografia.cuerpoDestacado, color: colores.texto, marginBottom: espaciado.xs },
+  opcionEstado: {
+    minHeight: AREA_TACTIL_MINIMA,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: espaciado.m,
+    borderRadius: radios.m,
+    borderWidth: 1,
+    borderColor: colores.bordeSuave,
+  },
+  opcionEstadoActiva: { borderColor: colores.primario, backgroundColor: colores.fondo },
 });

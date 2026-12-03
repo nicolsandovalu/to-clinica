@@ -73,6 +73,9 @@ describe('pantalla Registro', () => {
       requiresOnDeviceRecognition: true,
       recordingOptions: { persist: false },
     });
+    // Mientras escucha, el botón del campo es el indicador rojo con instrucción clara.
+    expect(await screen.findByText('Escuchando… Toca para detener')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Detener Observaciones' })).toBeTruthy();
     await act(async () => motor.emitir('Buena disposición'));
     expect(screen.getByTestId('campo-observaciones').props.value).toBe('Buena disposición');
 

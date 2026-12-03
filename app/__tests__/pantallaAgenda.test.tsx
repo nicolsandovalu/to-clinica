@@ -39,9 +39,10 @@ describe('pantalla Agenda', () => {
     await render(<Agenda repositorio={repo} alRegistrarSesion={jest.fn()} dia={DIA} />);
 
     expect(await screen.findByTestId(`cita-${citaManana.id}`)).toBeTruthy();
-    const textos = screen.getAllByText(/·/).map((n) => String(n.props.children.join('')));
-    expect(textos[0]).toContain('Paciente Sin Teléfono');
-    expect(textos[1]).toContain('Paciente Con Teléfono');
+    const horas = screen.getAllByText(/^\d{2}:\d{2}$/).map((n) => String(n.props.children));
+    expect(horas).toEqual(['10:00', '15:30']);
+    expect(screen.getByText('Paciente Sin Teléfono')).toBeTruthy();
+    expect(screen.getByText('Paciente Con Teléfono')).toBeTruthy();
     expect(screen.getByTestId(`cita-${citaTarde.id}`)).toBeTruthy();
   });
 
@@ -98,10 +99,10 @@ describe('pantalla Agenda', () => {
     const { repo, citaTarde } = await prepararAgenda();
     await render(<Agenda repositorio={repo} alRegistrarSesion={jest.fn()} dia={DIA} />);
 
-    const chips = await screen.findAllByTestId('estado-confirmada');
-    const chipTarde = chips[1];
-    expect(chipTarde).toBeDefined();
-    if (chipTarde !== undefined) await fireEvent.press(chipTarde);
+    // Solo se ve la insignia del estado actual; al tocarla se abre la hoja con las opciones.
+    expect(screen.queryByTestId('estado-confirmada')).toBeNull();
+    await fireEvent.press(await screen.findByTestId(`badge-estado-${citaTarde.id}`));
+    await fireEvent.press(await screen.findByTestId('estado-confirmada'));
     await waitFor(async () => expect((await repo.obtenerCita(citaTarde.id))?.estado).toBe('confirmada'));
   });
 

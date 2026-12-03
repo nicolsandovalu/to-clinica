@@ -287,17 +287,39 @@ export function construirHtml(b: BorradorInforme): string {
 
 // ---------- Generación y envío local ----------
 
+/**
+ * Nombre limpio del archivo: `Informe_TO_[Paciente]_[YYYY-MM-DD].pdf`, sin tildes,
+ * espacios ni caracteres que un sistema de archivos pueda rechazar.
+ */
+export function nombreArchivoInforme(nombrePaciente: string, emitidoEn: string): string {
+  const limpio = nombrePaciente
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^A-Za-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const d = new Date(emitidoEn);
+  const fecha = Number.isNaN(d.getTime())
+    ? 'sin-fecha'
+    : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `Informe_TO_${limpio.length > 0 ? limpio : 'Paciente'}_${fecha}.pdf`;
+}
+
 export interface DependenciasPdf {
-  /** Escribe el HTML a un PDF local y devuelve su ruta. */
-  readonly imprimirAArchivo: (html: string) => Promise<string>;
+  /** Escribe el HTML a un PDF local con ese nombre de archivo y devuelve su ruta. */
+  readonly imprimirAArchivo: (html: string, nombreArchivo: string) => Promise<string>;
   readonly compartirDisponible: () => Promise<boolean>;
   readonly compartir: (uri: string) => Promise<void>;
 }
 
 export const dependenciasPdfExpo: DependenciasPdf = {
-  imprimirAArchivo: async (html) => {
+  imprimirAArchivo: async (html, nombreArchivo) => {
     const Print = await import('expo-print');
-    return (await Print.printToFileAsync({ html })).uri;
+    const { uri } = await Print.printToFileAsync({ html });
+    // `expo-print` nombra el archivo con un UUID: se renombra para que el PDF compartido sea legible.
+    const { File, Paths } = await import('expo-file-system');
+    const destino = new File(Paths.cache, nombreArchivo);
+    await new File(uri).move(destino, { overwrite: true });
+    return destino.uri;
   },
   compartirDisponible: async () => (await import('expo-sharing')).isAvailableAsync(),
   compartir: async (uri) => {
@@ -314,7 +336,10 @@ export async function generarYCompartirPdf(
   deps: DependenciasPdf = dependenciasPdfExpo,
 ): Promise<ResultadoPdf> {
   if (borrador.total_sesiones === 0) throw new Error('No hay sesiones para exportar.');
-  const uri = await deps.imprimirAArchivo(construirHtml(borrador));
+  const uri = await deps.imprimirAArchivo(
+    construirHtml(borrador),
+    nombreArchivoInforme(borrador.paciente_nombre, borrador.emitido_en),
+  );
   if (!(await deps.compartirDisponible())) return 'no_disponible';
   await deps.compartir(uri);
   return 'compartido';

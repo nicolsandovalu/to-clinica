@@ -1,0 +1,27 @@
+Name                                                    Stmts   Miss  Cover
+---------------------------------------------------------------------------
+clinica/__init__.py                                         0      0   100%
+clinica/apps.py                                             3      0   100%
+clinica/management/__init__.py                              0      0   100%
+clinica/management/commands/__init__.py                     0      0   100%
+clinica/management/commands/cargar_datos_ficticios.py      44      0   100%
+clinica/models.py                                          46      0   100%
+clinica/serializers.py                                     66      4    94%
+clinica/sync.py                                           191      5    97%
+clinica/urls.py                                            11      0   100%
+clinica/views.py                                           29      0   100%
+config/__init__.py                                          0      0   100%
+config/settings.py                                         51      5    90%
+config/urls.py                                             14      0   100%
+config/wsgi.py                                              4      4     0%
+cuentas/__init__.py                                         0      0   100%
+cuentas/apps.py                                             3      0   100%
+cuentas/models.py                                          32      4    88%
+cuentas/urls.py                                             4      0   100%
+cuentas/validators.py                                      20      0   100%
+cuentas/views.py                                           34      0   100%
+manage.py                                                   8      0   100%
+respaldo/__init__.py                                        0      0   100%
+respaldo/respaldar.py                                      85      1    99%
+---------------------------------------------------------------------------
+TOTAL                                                     645     23    96%

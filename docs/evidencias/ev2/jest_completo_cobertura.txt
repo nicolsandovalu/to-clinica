@@ -1,0 +1,576 @@
+(node:66) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS __tests__/borradorPF05.test.tsx (7.68 s)
+  PF-05 borrador de informe
+    ✓ con sesiones muestra las secciones y genera el PDF (3472 ms)
+    ✓ en un período vacío avisa y no permite generar el PDF (29 ms)
+
+PASS __tests__/sincronizacion.test.ts
+  orden de envío
+    ✓ envía Apoderado -> Paciente -> Cita -> RegistroSesion aunque se hayan escrito en otro orden (6 ms)
+    ✓ ante HTTP 200 vacía cola_sync y marca los registros como sincronizados (3 ms)
+    ✓ si un lote falla no se envían los siguientes (no se adelanta ninguna entidad) (4 ms)
+    ✓ un cambio local hecho con conexión se envía al notificarlo (2 ms)
+  idempotencia
+    ✓ si se pierde la respuesta, reenvía los mismos op_id y el servidor no duplica (5 ms)
+    ✓ dos llamadas simultáneas a sincronizar comparten el ciclo y no envían dos veces (7 ms)
+    ✓ una operación ya confirmada no vuelve a enviarse en ciclos posteriores (1 ms)
+  conflictos LWW y rechazos
+    ✓ un conflicto (gana el servidor) retira la operación y deja un evento de metadatos (6 ms)
+    ✓ una operación rechazada queda en la cola sin bloquear a las demás del lote (3 ms)
+  corte de red y reintentos
+    ✓ sin conexión no envía nada y muestra «Sin conexión: N registros pendientes» (2 ms)
+    ✓ al recuperar la conexión envía la cola acumulada y actualiza el mensaje (1 ms)
+    ✓ un corte a mitad de envío conserva lo confirmado y deja el resto pendiente en orden (1 ms)
+    ✓ si la red se cae entre lotes no intenta el siguiente (1 ms)
+    ✓ reintenta con espera exponencial y la reinicia tras un envío exitoso (2 ms)
+    ✓ la espera crece 5 s, 10 s, 20 s... con tope de 5 minutos (1 ms)
+    ✓ perder la red cancela el reintento programado; recuperarla reintenta de inmediato (1 ms)
+    ✓ un token rechazado (401) no se reintenta solo (1 ms)
+    ✓ sin sesión no envía nada y conserva la cola (1 ms)
+    ✓ un fallo del almacenamiento local no rompe el motor y se reintenta (1 ms)
+    ✓ detener cancela la escucha de red y los reintentos pendientes (1 ms)
+  cliente HTTP de sincronización
+    ✓ envía el lote por POST con el token en la cabecera y sin el contador local (2 ms)
+    ✓ rechaza una respuesta sin lista de resultados (1 ms)
+    ✓ rechaza una respuesta con menos resultados que operaciones (1 ms)
+    ✓ rechaza una respuesta con un op_id que no corresponde (1 ms)
+    ✓ rechaza una respuesta con un estado desconocido
+    ✓ HTTP 401 se informa como "no_autorizado" sin exponer el cuerpo (2 ms)
+    ✓ HTTP 429 se informa como "limite" sin exponer el cuerpo (1 ms)
+    ✓ HTTP 503 se informa como "servidor" sin exponer el cuerpo
+    ✓ espera hasta 120 s (arranque en frío del servidor) antes de abortar (4 ms)
+  evento_sync
+    ✓ nunca contiene datos clínicos, ni tampoco el estado público del motor (2 ms)
+    ✓ cada ciclo limpia el diario y conserva solo los eventos más recientes (3 ms)
+    ✓ un fallo en la limpieza no impide sincronizar (1 ms)
+    limpiarEventosSync en RepositorioMemoria
+      ✓ conserva los más recientes y devuelve cuántos eliminó (1 ms)
+      ✓ rechaza un límite inválido sin borrar nada (1 ms)
+      ✓ no toca los datos clínicos ni la cola
+    limpiarEventosSync en RepositorioSQLite
+      ✓ conserva los más recientes y devuelve cuántos eliminó (6 ms)
+      ✓ rechaza un límite inválido sin borrar nada (2 ms)
+      ✓ no toca los datos clínicos ni la cola (3 ms)
+  restaurarDesdeServidor
+    ✓ carga la copia del servidor como sincronizada y registra el evento (2 ms)
+    ✓ falla sin sesión, sin red o si ya hay datos locales, sin alterar el repositorio (2 ms)
+  estado de red y hook de React
+    ✓ mensajeSincronizacion cubre todos los estados (1 ms)
+    ✓ NetInfo: hay conexión solo con red y sin internet declarado inalcanzable
+    ✓ el monitor de NetInfo traduce los cambios y cancela la suscripción (1 ms)
+    ✓ crearMotorSync escucha NetInfo y usa el token del almacén seguro (1 ms)
+    ✓ useSincronizacion expone el estado del motor y lo detiene al desmontar (22 ms)
+
+PASS __tests__/ui.test.tsx
+  tema
+    ✓ calcula la razón de contraste WCAG (1 ms)
+    ✓ usa los colores base definidos
+    ✓ el par #FFFFFF sobre #155E75 tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #FFFFFF sobre #0E4557 tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #155E75 sobre #F7F8FA tiene contraste >= 4.5:1
+    ✓ el par #155E75 sobre #FFFFFF tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #1F2937 sobre #F7F8FA tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #1F2937 sobre #FFFFFF tiene contraste >= 4.5:1
+    ✓ el par #4B5563 sobre #F7F8FA tiene contraste >= 4.5:1
+    ✓ el par #4B5563 sobre #FFFFFF tiene contraste >= 4.5:1
+    ✓ el par #6B7280 sobre #F7F8FA tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #6B7280 sobre #FFFFFF tiene contraste >= 4.5:1 (5 ms)
+    ✓ el par #4B5563 sobre #E5E7EB tiene contraste >= 4.5:1
+    ✓ el par #991B1B sobre #F7F8FA tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #991B1B sobre #FFFFFF tiene contraste >= 4.5:1
+    ✓ el par #1D4ED8 sobre #F7F8FA tiene contraste >= 4.5:1
+    ✓ el par #0E4557 sobre #CFE8EF tiene contraste >= 4.5:1
+    ✓ el par #166534 sobre #DCFCE7 tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #92400E sobre #FEF3C7 tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #991B1B sobre #FEE2E2 tiene contraste >= 4.5:1
+    ✓ el par #1E40AF sobre #DBEAFE tiene contraste >= 4.5:1 (1 ms)
+    ✓ el par #374151 sobre #E5E7EB tiene contraste >= 4.5:1 (1 ms)
+    ✓ el área táctil mínima es de 48 px (1 ms)
+  botones
+    ✓ BotonPrimario: rol, etiqueta, área táctil y pulsación (10 ms)
+    ✓ BotonSecundario: rol, etiqueta, área táctil y pulsación (2 ms)
+    ✓ deshabilitado o cargando no responde y lo informa al lector de pantalla (6 ms)
+    ✓ admite una etiqueta accesible distinta del título (2 ms)
+  CampoTexto
+    ✓ usa la etiqueta visible como nombre accesible y respeta el área táctil (8 ms)
+    ✓ el error se muestra con ícono y texto, y se anuncia (4 ms)
+  Tarjeta
+    ✓ como contenedor no es interactiva (2 ms)
+    ✓ pulsable: es un botón con etiqueta y área táctil mínima (2 ms)
+  estados: siempre ícono + texto
+    ✓ ChipEstado muestra ambos y expone el estado en su etiqueta (2 ms)
+    ✓ cada estado de cita tiene texto e ícono propios (distinguibles sin color) (3 ms)
+    ✓ BannerConexion { conectado: false, pendientes: 3 } (2 ms)
+    ✓ BannerConexion { conectado: false, pendientes: 0 } (2 ms)
+    ✓ BannerConexion { conectado: true, pendientes: 1 } (4 ms)
+    ✓ BannerConexion { conectado: true, pendientes: 0 } (2 ms)
+
+PASS __tests__/agendaSinDuplicados.test.tsx
+  «Registrar sesión ahora» no multiplica citas
+    ✓ crea una sola cita y la reutiliza en los toques siguientes (2 ms)
+    ✓ prefiere la cita de hoy que aún no tiene sesión registrada (8 ms)
+    ✓ ignora las canceladas y las de otros días
+    ✓ detecta una cita activa idéntica pero no una cancelada (1 ms)
+    ✓ el formulario rechaza agendar dos veces a la misma hora (61 ms)
+  teléfono del apoderado
+    ✓ pide el nombre del apoderado en vez de descartar el teléfono en silencio (18 ms)
+  agenda: citas canceladas plegadas y atajo de teléfono
+    ✓ oculta las canceladas, las muestra a pedido y ofrece agregar el teléfono (29 ms)
+  dictado: aviso del reconocedor al cerrarse
+    ✓ no muestra el código «client» como si fuera un fallo (1 ms)
+
+PASS __tests__/usabilidad.test.tsx
+  pestaña activa de la barra inferior
+    ✓ cada pantalla pertenece a una pestaña (2 ms)
+  Agenda: fecha y guía
+    ✓ formatea el día en español con inicial mayúscula (1 ms)
+    ✓ muestra la fecha del día y cuenta las citas (57 ms)
+    ✓ sin citas explica cómo agendar y ofrece ir a Pacientes (7 ms)
+    ✓ sin la acción de navegación no muestra el botón (3 ms)
+  Pacientes: guía y contexto
+    ✓ sin pacientes indica cómo crear el primero (8 ms)
+    ✓ una búsqueda sin coincidencias solo dice «Sin resultados» (60 ms)
+    ✓ la lista muestra el nombre del apoderado bajo cada paciente (13 ms)
+
+PASS __tests__/pantallaRegistro.test.tsx
+  pantalla Registro
+    ✓ muestra los tres campos con su botón de dictado y el paciente de la cita (70 ms)
+    ✓ dicta en el campo elegido, permite editar, guarda y confirma con «Sesión guardada» (144 ms)
+    ✓ sin motor de dictado avisa y deja el teclado disponible (19 ms)
+    ✓ alterna la vista de antecedentes del paciente (21 ms)
+    ✓ una cita inexistente muestra el error y no permite guardar (10 ms)
+    ✓ si el guardado falla, muestra un mensaje genérico y no confirma (22 ms)
+
+PASS __tests__/compuertaAcceso.test.tsx
+  CompuertaAcceso
+    ✓ recorre política -> inicio de sesión -> contenido, sin mostrar datos antes de tiempo (107 ms)
+    ✓ el campo de contraseña oculta lo escrito (5 ms)
+    ✓ al abrir con sesión iniciada pide desbloqueo y no monta el contenido hasta lograrlo (18 ms)
+    ✓ al bloquearse por segundo plano desmonta el contenido clínico (9 ms)
+    ✓ al bloquearse por inactividad desmonta el contenido clínico (9 ms)
+    ✓ al cerrar sesión vuelve al inicio de sesión sin contenido (9 ms)
+
+PASS __tests__/informes.test.ts
+  escaparHtml
+    ✓ escapa & < > " y comilla simple (1 ms)
+    ✓ no altera texto inocuo (1 ms)
+  rango de fechas
+    ✓ valida formato, fechas reales y orden (2 ms)
+    ✓ incluye los extremos y ordena de la más antigua a la más reciente (2 ms)
+    ✓ un rango inválido no devuelve sesiones (1 ms)
+  compilación del borrador
+    ✓ reúne la evolución por categoría y deja 3 secciones vacías (sin IA) (1 ms)
+    ✓ sin sesiones en el rango devuelve null (2 ms)
+    ✓ un paciente inexistente o archivado devuelve null (1 ms)
+    ✓ usa la hora de emisión inyectada (1 ms)
+  edición previa a exportar
+    ✓ edita y elimina texto sin mutar el original ni los registros clínicos (6 ms)
+  HTML del informe
+    ✓ contiene encabezado y secciones en orden (3 ms)
+    ✓ escapa <script> y comillas en TODAS las variables interpoladas (2 ms)
+    ✓ convierte saltos de línea y muestra «—» en secciones vacías (1 ms)
+  formatearFecha
+    ✓ formatea AAAA-MM-DD, ISO e inválidos
+  generarYCompartirPdf
+    ✓ imprime a archivo local y lo comparte, sin llamadas de red (218 ms)
+    ✓ informa si el teléfono no puede compartir (1 ms)
+    ✓ rechaza un borrador sin sesiones (4 ms)
+
+PASS __tests__/historialPF04.test.tsx
+  PF-04 historial
+    ✓ sin sesiones muestra el mensaje definido (47 ms)
+    ✓ con varias sesiones las ordena de la más reciente a la más antigua (12 ms)
+
+PASS __tests__/registro.test.ts
+  guardado de sesión (memoria)
+    ✓ crea el registro, lo encola en cola_sync y queda pendiente (1 ms)
+    ✓ relación 1 a 1: guardar de nuevo la misma cita edita el registro existente (1 ms)
+    ✓ rechaza citas inexistentes y no crea registros duplicados por cita (2 ms)
+    ✓ cargarContextoRegistro devuelve paciente, cita y el registro previo (7 ms)
+  guardado de sesión (SQLite)
+    ✓ crea el registro, lo encola en cola_sync y queda pendiente (3 ms)
+    ✓ relación 1 a 1: guardar de nuevo la misma cita edita el registro existente (4 ms)
+    ✓ rechaza citas inexistentes y no crea registros duplicados por cita (2 ms)
+    ✓ cargarContextoRegistro devuelve paciente, cita y el registro previo (4 ms)
+  historial y edición histórica
+    ✓ lista solo sesiones activas, de la más reciente a la más antigua por creado_en (1 ms)
+    ✓ refleja el estado sincronizado tras confirmar la operación (1 ms)
+    ✓ editar actualiza modificado_en, conserva creado_en y encola la operación (1 ms)
+  anexarTexto
+    ✓ anexa sin borrar lo escrito ni duplicar espacios (1 ms)
+  dictado on-device y fallback sin voz
+    ✓ inicia en español, on-device, sin persistir audio (2 ms)
+    ✓ entrega la transcripción final al campo activo y se detiene (1 ms)
+    ✓ iniciar en otro campo detiene el dictado anterior
+    ✓ sin permiso: disponible=false, aviso y nunca inicia el reconocimiento
+    ✓ sin motor on-device: no pide permisos ni escucha, y marca no disponible (1 ms)
+    ✓ sin módulo nativo: no disponible desde el inicio y el teclado sigue funcionando
+    ✓ si el motor falla al iniciar, queda no disponible sin lanzar (1 ms)
+    ✓ un error del motor termina la escucha sin desactivar el dictado
+    ✓ guardar funciona aunque el dictado no esté disponible (solo teclado) (1 ms)
+
+PASS __tests__/repositorio.test.ts
+  RepositorioMemoria
+    persistencia transaccional en cola_sync
+      ✓ guarda el registro como pendiente y encola una operación con op_id UUID v4 (3 ms)
+      ✓ cada escritura de cada entidad encola exactamente una operación (1 ms)
+      ✓ si falla la inserción en la cola, tampoco queda guardado el registro (rollback) (2 ms)
+      ✓ si falla la cola al actualizar o archivar, el registro conserva su valor anterior (7 ms)
+      ✓ el repositorio sigue funcionando después de una transacción fallida (1 ms)
+      ✓ devuelve la cola en el orden Apoderado -> Paciente -> Cita -> RegistroSesion (1 ms)
+      ✓ confirmar una operación la retira y marca sincronizado solo si no quedan otras (1 ms)
+      ✓ cuenta los intentos fallidos de una operación (1 ms)
+    sin eliminación física
+      ✓ no expone ningún método de eliminación (1 ms)
+      ✓ archivar conserva el registro y lo oculta de la lista por defecto
+    restricciones
+      ✓ exige nombre en paciente y apoderado (1 ms)
+      ✓ rechaza el teléfono 912345678 (3 ms)
+      ✓ rechaza el teléfono +5691234567
+      ✓ rechaza el teléfono +569123456789
+      ✓ rechaza el teléfono +56812345678 (1 ms)
+      ✓ rechaza el teléfono +569abcdefgh
+      ✓ acepta teléfono +569XXXXXXXX o vacío (1 ms)
+      ✓ solo admite los estados de cita definidos (1 ms)
+      ✓ una cita admite un único registro de sesión (UNIQUE cita_id)
+      ✓ rechaza referencias a registros inexistentes (1 ms)
+      ✓ rechaza fechas inválidas (1 ms)
+    consultas
+      ✓ lista las citas de un rango ordenadas por fecha (1 ms)
+      ✓ lista pacientes y apoderados por nombre (1 ms)
+    política de privacidad
+      ✓ registra versión y fecha, y encola su sincronización (1 ms)
+    eventos de sincronización
+      ✓ guarda solo metadatos, aunque se le entregue contenido extra
+    restauración desde el servidor
+      ✓ carga todo como sincronizado y sin encolar nada (1 ms)
+      ✓ se niega a restaurar sobre datos locales existentes (1 ms)
+      ✓ rechaza completa una instantánea inválida: cita con paciente inexistente (1 ms)
+      ✓ rechaza completa una instantánea inválida: estado de cita desconocido
+      ✓ rechaza completa una instantánea inválida: dos registros para la misma cita
+      ✓ rechaza completa una instantánea inválida: respuesta sin listas (1 ms)
+  RepositorioSQLite
+    persistencia transaccional en cola_sync
+      ✓ guarda el registro como pendiente y encola una operación con op_id UUID v4 (7 ms)
+      ✓ cada escritura de cada entidad encola exactamente una operación (6 ms)
+      ✓ si falla la inserción en la cola, tampoco queda guardado el registro (rollback) (4 ms)
+      ✓ si falla la cola al actualizar o archivar, el registro conserva su valor anterior (5 ms)
+      ✓ el repositorio sigue funcionando después de una transacción fallida (3 ms)
+      ✓ devuelve la cola en el orden Apoderado -> Paciente -> Cita -> RegistroSesion (3 ms)
+      ✓ confirmar una operación la retira y marca sincronizado solo si no quedan otras (4 ms)
+      ✓ cuenta los intentos fallidos de una operación (2 ms)
+    sin eliminación física
+      ✓ no expone ningún método de eliminación (2 ms)
+      ✓ archivar conserva el registro y lo oculta de la lista por defecto (3 ms)
+    restricciones
+      ✓ exige nombre en paciente y apoderado (2 ms)
+      ✓ rechaza el teléfono 912345678 (3 ms)
+      ✓ rechaza el teléfono +5691234567 (2 ms)
+      ✓ rechaza el teléfono +569123456789 (5 ms)
+      ✓ rechaza el teléfono +56812345678 (3 ms)
+      ✓ rechaza el teléfono +569abcdefgh (2 ms)
+      ✓ acepta teléfono +569XXXXXXXX o vacío (2 ms)
+      ✓ solo admite los estados de cita definidos (6 ms)
+      ✓ una cita admite un único registro de sesión (UNIQUE cita_id) (3 ms)
+      ✓ rechaza referencias a registros inexistentes (3 ms)
+      ✓ rechaza fechas inválidas (5 ms)
+    consultas
+      ✓ lista las citas de un rango ordenadas por fecha (5 ms)
+      ✓ lista pacientes y apoderados por nombre (3 ms)
+    política de privacidad
+      ✓ registra versión y fecha, y encola su sincronización (2 ms)
+    eventos de sincronización
+      ✓ guarda solo metadatos, aunque se le entregue contenido extra (1 ms)
+    restauración desde el servidor
+      ✓ carga todo como sincronizado y sin encolar nada (3 ms)
+      ✓ se niega a restaurar sobre datos locales existentes (2 ms)
+      ✓ rechaza completa una instantánea inválida: cita con paciente inexistente (5 ms)
+      ✓ rechaza completa una instantánea inválida: estado de cita desconocido (2 ms)
+      ✓ rechaza completa una instantánea inválida: dos registros para la misma cita (2 ms)
+      ✓ rechaza completa una instantánea inválida: respuesta sin listas (2 ms)
+
+PASS __tests__/pacientesAgenda.test.ts
+  normalizarYValidarTelefonoChileno
+    ✓ acepta +569 con 8 dígitos y limpia espacios externos (1 ms)
+    ✓ es opcional: vacío o solo espacios se normaliza a null (1 ms)
+    ✓ rechaza "56912345678" (1 ms)
+    ✓ rechaza "+5621234567"
+    ✓ rechaza "+5691234567"
+    ✓ rechaza "+569123456789"
+    ✓ rechaza "+569 1234 5678"
+    ✓ rechaza "+56912345a78" (1 ms)
+    ✓ rechaza "+56912345678\n+56911111111"
+  construirEnlaceConfirmacionWhatsApp
+    ✓ usa wa.me sin "+" y el texto codificado con encodeURIComponent (1 ms)
+    ✓ no incluye datos clínicos: solo saludo, nombre y fecha/hora (1 ms)
+    ✓ devuelve null con teléfono ausente o inválido
+    ✓ un nombre con caracteres especiales no rompe la URL (1 ms)
+  agenda y pacientes sobre el repositorio
+    ✓ lista las citas del día ordenadas por fecha_hora y sin pacientes archivados (1 ms)
+    ✓ cambiar el estado de la cita queda pendiente de sincronizar (6 ms)
+    resumen de la última sesión
+      ✓ sin sesiones devuelve null (1 ms)
+      ✓ orden estricto: objetivos, retroalimentación de la familia, observaciones (1 ms)
+      ✓ toma la sesión más reciente y omite registros archivados (1 ms)
+    archivado de pacientes
+      ✓ archivar no elimina: el paciente se conserva pero sale de la lista activa (1 ms)
+      ✓ el repositorio no expone operaciones de borrado de entidades clínicas (1 ms)
+    guardarPacienteConApoderado
+      ✓ crea paciente y apoderado enlazados con propietaria (1 ms)
+      ✓ al editar reutiliza el apoderado existente en vez de duplicarlo
+  filtrarPacientes
+    ✓ busca sin distinguir mayúsculas ni tildes y excluye archivados
+    ✓ consulta vacía devuelve todos los activos; sin coincidencias devuelve vacío
+  combinarFechaHora
+    ✓ convierte fecha y hora locales válidas a ISO
+    ✓ rechaza 2026-02-30 10:00
+    ✓ rechaza 2026-03-05 24:00 (1 ms)
+    ✓ rechaza 2026-03-05 10:60
+    ✓ rechaza 05/03/2026 10:00
+    ✓ rechaza 2026-03-05 9:00
+
+  console.error
+    The current testing environment is not configured to support act(...)
+
+      at isConcurrentActEnvironment (node_modules/react-reconciler/cjs/react-reconciler.development.js:15344:17)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17861:7)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at Object.enqueueSetState (node_modules/react-reconciler/cjs/react-reconciler.development.js:20520:13)
+      at KeyboardAvoidingView.process.env.NODE_ENV.Component.setState (node_modules/react/cjs/react.development.js:730:20)
+      at KeyboardAvoidingView.setState [as _setBottom] (node_modules/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js:159:12)
+      at KeyboardAvoidingView._setBottom [as componentDidMount] (node_modules/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js:204:12)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19227:22)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12505:21)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12482:11)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12482:11)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12482:11)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12564:11)
+      at flushLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:17239:15)
+      at commitRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:17104:36)
+      at completeRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:17008:9)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15708:15)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  console.error
+    The current testing environment is not configured to support act(...)
+
+      48 |     obtenerResumenUltimaSesion(props.repositorio, paciente.id)
+      49 |       .then((r) => {
+    > 50 |         if (activo) setResumen(r);
+         |                     ^
+      51 |       })
+      52 |       .catch(() => {
+      53 |         if (activo) setError(MENSAJE_ERROR_PACIENTES);
+
+      at isConcurrentActEnvironment (node_modules/react-reconciler/cjs/react-reconciler.development.js:15344:17)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17861:7)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at dispatchSetStateInternal (node_modules/react-reconciler/cjs/react-reconciler.development.js:7016:13)
+      at dispatchSetState (node_modules/react-reconciler/cjs/react-reconciler.development.js:6973:7)
+      at setResumen (src/pantallas/Pacientes.tsx:50:21)
+
+  console.error
+    The current testing environment is not configured to support act(...)
+
+      at isConcurrentActEnvironment (node_modules/react-reconciler/cjs/react-reconciler.development.js:15344:17)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17861:7)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at Object.enqueueSetState (node_modules/react-reconciler/cjs/react-reconciler.development.js:20520:13)
+      at KeyboardAvoidingView.process.env.NODE_ENV.Component.setState (node_modules/react/cjs/react.development.js:730:20)
+      at KeyboardAvoidingView.setState [as _setBottom] (node_modules/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js:159:12)
+      at KeyboardAvoidingView._setBottom [as componentDidMount] (node_modules/react-native/Libraries/Components/Keyboard/KeyboardAvoidingView.js:204:12)
+      at Object.react_stack_bottom_frame (node_modules/react-reconciler/cjs/react-reconciler.development.js:19227:22)
+      at runWithFiberInDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:2663:13)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12505:21)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12482:11)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12482:11)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12482:11)
+      at recursivelyTraverseLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:13856:11)
+      at commitLayoutEffectOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:12564:11)
+      at flushLayoutEffects (node_modules/react-reconciler/cjs/react-reconciler.development.js:17239:15)
+      at commitRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:17104:36)
+      at completeRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:17008:9)
+      at performWorkOnRoot (node_modules/react-reconciler/cjs/react-reconciler.development.js:15708:15)
+      at performWorkOnRootViaSchedulerTask (node_modules/react-reconciler/cjs/react-reconciler.development.js:3520:7)
+      at flushActQueue (node_modules/react/cjs/react.development.js:664:34)
+      at node_modules/react/cjs/react.development.js:923:21
+
+  console.error
+    The current testing environment is not configured to support act(...)
+
+      48 |     obtenerResumenUltimaSesion(props.repositorio, paciente.id)
+      49 |       .then((r) => {
+    > 50 |         if (activo) setResumen(r);
+         |                     ^
+      51 |       })
+      52 |       .catch(() => {
+      53 |         if (activo) setError(MENSAJE_ERROR_PACIENTES);
+
+      at isConcurrentActEnvironment (node_modules/react-reconciler/cjs/react-reconciler.development.js:15344:17)
+      at warnIfUpdatesNotWrappedWithActDEV (node_modules/react-reconciler/cjs/react-reconciler.development.js:17861:7)
+      at scheduleUpdateOnFiber (node_modules/react-reconciler/cjs/react-reconciler.development.js:15445:11)
+      at dispatchSetStateInternal (node_modules/react-reconciler/cjs/react-reconciler.development.js:7016:13)
+      at dispatchSetState (node_modules/react-reconciler/cjs/react-reconciler.development.js:6973:7)
+      at setResumen (src/pantallas/Pacientes.tsx:50:21)
+
+PASS __tests__/mejorasUso.test.tsx
+  normalizarFecha
+    ✓ acepta 1996-11-19 (1 ms)
+    ✓ acepta 19-11-1996 (1 ms)
+    ✓ acepta 19/11/1996
+    ✓ acepta 9.3.2020
+    ✓ acepta   05-01-2026   (1 ms)
+    ✓ rechaza 31-02-2026
+    ✓ rechaza 2026-13-01
+    ✓ rechaza 19-11
+    ✓ rechaza ayer
+    ✓ rechaza  (1 ms)
+    ✓ rechaza 1996/11/19
+  BannerConexion: «Todo sincronizado» no se queda pegado
+    ✓ se oculta solo cuando todo está al día (10 ms)
+    ✓ el aviso de pendientes y el de sin conexión no se ocultan (3 ms)
+    ✓ vuelve a mostrarse tras sincronizar de nuevo (11 ms)
+  Ficha del paciente: registrar sesión ahora
+    ✓ ofrece el atajo para dictar y lo invoca con el paciente (176 ms)
+    ✓ sin la acción no muestra el atajo (58 ms)
+
+PASS __tests__/pantallaAgenda.test.tsx
+  pantalla Agenda
+    ✓ lista las citas del día ordenadas por hora (47 ms)
+    ✓ sin citas muestra «No hay citas para hoy.» (4 ms)
+    ✓ «Registrar sesión» lleva a la cita elegida en un toque (17 ms)
+    ✓ con teléfono válido abre WhatsApp con un mensaje sin datos clínicos (31 ms)
+    ✓ sin teléfono el botón queda deshabilitado y se muestra el aviso (14 ms)
+    ✓ si WhatsApp no se puede abrir, informa el error (24 ms)
+    ✓ cambia el estado de la cita con un toque y lo persiste (28 ms)
+    ✓ si falla la carga muestra el mensaje genérico de la agenda (14 ms)
+
+PASS __tests__/acceso.test.ts
+  bloqueo por Política de Privacidad
+    ✓ en el primer inicio la app queda detenida en la política (2 ms)
+    ✓ sin aceptar no se puede iniciar sesión, desbloquear ni restaurar (1 ms)
+    ✓ la política sigue bloqueando aunque exista una sesión guardada (2 ms)
+    ✓ al aceptar registra versión y fecha y encola su sincronización (1 ms)
+    ✓ no vuelve a pedirla en los inicios siguientes (1 ms)
+    ✓ si no se puede guardar la aceptación, la app sigue bloqueada (1 ms)
+    ✓ si el almacenamiento cifrado no abre, no se avanza a ninguna pantalla con datos (2 ms)
+  inicio de sesión
+    ✓ guarda el token en el almacén seguro y abre la app (2 ms)
+    ✓ con credenciales incorrectas muestra un mensaje y no guarda nada (12 ms)
+    ✓ con límite de intentos muestra un mensaje y no guarda nada (1 ms)
+    ✓ con sin conexión muestra un mensaje y no guarda nada (1 ms)
+    ✓ con error del servidor muestra un mensaje y no guarda nada (1 ms)
+    ✓ el mensaje de credenciales es genérico: no distingue correo de contraseña (2 ms)
+    ✓ no llama al servidor con campos vacíos (2 ms)
+    dispositivo nuevo (repositorio vacío)
+      ✓ restaura todo desde el servidor antes de abrir la Agenda (4 ms)
+      ✓ si la restauración falla no abre la Agenda, y permite reintentar (2 ms)
+      ✓ una restauración pendiente se retoma al reabrir la app, y luego exige desbloqueo (2 ms)
+      ✓ una instantánea inválida no deja datos parciales (2 ms)
+      ✓ si el servidor rechaza el token durante la restauración, vuelve al inicio de sesión (1 ms)
+  bloqueo local
+    ✓ al abrir la app con sesión iniciada parte bloqueada (1 ms)
+    ✓ se desbloquea solo con una autenticación local exitosa (2 ms)
+    ✓ sin bloqueo de pantalla en el teléfono, niega el acceso (2 ms)
+    ✓ si la autenticación lanza un error, queda bloqueada y utilizable (1 ms)
+    inactividad y segundo plano
+      ✓ bloquea tras 5 minutos sin actividad (2 ms)
+      ✓ la actividad de la usuaria reinicia el plazo (2 ms)
+      ✓ bloquea tras 60 segundos en segundo plano (6 ms)
+      ✓ no bloquea si vuelve antes de 60 segundos, y el plazo se reinicia (3 ms)
+      ✓ bloquea al volver aunque el sistema haya suspendido los temporizadores (2 ms)
+      ✓ un toque tardío no revive una sesión cuyo plazo ya venció (2 ms)
+      ✓ el estado "inactive" (p. ej. el diálogo biométrico) no cuenta como segundo plano (2 ms)
+      ✓ tras desbloquear de nuevo, los plazos vuelven a contar desde cero (1 ms)
+      ✓ sin sesión los temporizadores no cambian de fase (2 ms)
+  cierre de sesión
+    ✓ revoca el token en el servidor y lo elimina del teléfono (2 ms)
+    ✓ sin conexión, elimina el token local y encola la revocación (2 ms)
+    ✓ la revocación encolada se reintenta al volver a abrir la app (3 ms)
+    ✓ si el servidor ya no reconoce el token, no queda nada por revocar (2 ms)
+    ✓ se puede cerrar sesión desde la pantalla de bloqueo, y los datos locales se conservan (2 ms)
+
+PASS __tests__/repositorioSQLite.test.ts
+  RepositorioSQLite: cifrado
+    ✓ genera una clave de 256 bits, la guarda en el almacén seguro y la aplica con PRAGMA key (2 ms)
+    ✓ reutiliza la clave existente en los inicios siguientes (2 ms)
+    ✓ claves de instalaciones distintas son distintas (2 ms)
+    ✓ falla cerrada si el binario no trae SQLCipher: no crea tablas ni guarda datos (2 ms)
+    ✓ rechaza una clave guardada con formato inválido en vez de inyectarla en el PRAGMA (1 ms)
+  RepositorioSQLite: esquema
+    ✓ crea los índices equivalentes a los de PostgreSQL (4 ms)
+    ✓ las tablas locales tienen estado_sync restringido a pendiente | sincronizado (4 ms)
+    ✓ las restricciones CHECK, UNIQUE y de clave foránea rigen también para SQL directo (3 ms)
+    ✓ impide el DELETE físico en aceptacion_politica (3 ms)
+    ✓ impide el DELETE físico en apoderado (2 ms)
+    ✓ impide el DELETE físico en paciente (3 ms)
+    ✓ impide el DELETE físico en cita (8 ms)
+    ✓ impide el DELETE físico en registro_sesion (3 ms)
+    ✓ guarda cola_sync como documento JSON con los campos del contrato (2 ms)
+
+PASS __tests__/mejorasDictadoDiseno.test.tsx
+  dictado: errores visibles
+    ✓ traduce los códigos del reconocedor a mensajes claros (9 ms)
+    ✓ muestra el aviso cuando el reconocedor falla y el teclado sigue disponible (51 ms)
+  login con servidor dormido
+    ✓ espera hasta 60 s antes de rendirse
+    ✓ el cliente usa ese tiempo en el temporizador del login (2 ms)
+  avatar con iniciales
+    ✓ calcula iniciales de uno, dos o más nombres (6 ms)
+    ✓ se oculta del lector de pantalla (el nombre ya está en el texto) (2 ms)
+
+PASS __tests__/api.test.ts
+  cliente de API
+    ✓ exige HTTPS salvo que se permita HTTP explícitamente (desarrollo) (4 ms)
+    ✓ login envía las credenciales por POST y normaliza la respuesta (1 ms)
+    ✓ login con HTTP 400 produce el error "credenciales" (1 ms)
+    ✓ login con HTTP 401 produce el error "credenciales" (1 ms)
+    ✓ login con HTTP 429 produce el error "limite" (1 ms)
+    ✓ login con HTTP 500 produce el error "servidor" (1 ms)
+    ✓ login rechaza respuestas mal formadas (1 ms)
+    ✓ los fallos de red se informan como "red" (1 ms)
+    ✓ logout y restauración autentican solo con la cabecera Authorization: Token (8 ms)
+    ✓ un token rechazado se informa como "no_autorizado" (2 ms)
+
+PASS __tests__/notificador.test.ts
+  conNotificacionDeCambios
+    ✓ avisa tras cada escritura clínica y no tras lecturas ni operaciones técnicas (2 ms)
+    ✓ un fallo al notificar no rompe el guardado (1 ms)
+    ✓ propaga los errores del repositorio sin notificar (3 ms)
+
+PASS __tests__/autenticacionLocal.test.ts
+  autenticadorExpo
+    ✓ niega el acceso sin bloqueo de pantalla y no llega a pedir autenticación (2 ms)
+    ✓ permite el acceso cuando el sistema verifica a la usuaria (1 ms)
+    ✓ error "not_enrolled" se traduce en motivo "sin_proteccion" (1 ms)
+    ✓ error "passcode_not_set" se traduce en motivo "sin_proteccion"
+    ✓ error "not_available" se traduce en motivo "sin_proteccion" (1 ms)
+    ✓ error "user_cancel" se traduce en motivo "cancelada" (1 ms)
+    ✓ error "system_cancel" se traduce en motivo "cancelada"
+    ✓ error "app_cancel" se traduce en motivo "cancelada" (1 ms)
+    ✓ error "authentication_failed" se traduce en motivo "fallida" (1 ms)
+    ✓ una excepción del módulo nativo no abre la app (falla cerrada) (1 ms)
+
+
+=============================== Coverage summary ===============================
+Statements   : 85.74% ( 1708/1992 )
+Branches     : 79.78% ( 884/1108 )
+Functions    : 84.18% ( 511/607 )
+Lines        : 88.2% ( 1541/1747 )
+================================================================================
+Test Suites: 1 skipped, 20 passed, 20 of 21 total
+Tests:       5 skipped, 348 passed, 353 total
+Snapshots:   0 total
+Time:        15.008 s, estimated 27 s
+Ran all test suites.

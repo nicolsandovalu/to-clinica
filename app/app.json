@@ -46,7 +46,10 @@
         }
       ],
       "expo-sharing",
-      "expo-speech-recognition"
+      "expo-speech-recognition",
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      "expo-asset"
     ],
     "extra": {
       "eas": {

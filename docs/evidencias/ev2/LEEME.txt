@@ -1,0 +1,4 @@
+Fecha: 27-11-2026 12:17 (America/Santiago)
+Commit base: 83e9298 + 4 archivos de prueba nuevos sin commit
+Entorno: Linux (VM), Node v22.23.5, Python 3.13, PostgreSQL 17 local de prueba. No se uso telefono, Render ni Neon.
+tsc --noEmit: 0 errores; eslint: 0 errores; flake8: ver salida (vacia = 0 errores)

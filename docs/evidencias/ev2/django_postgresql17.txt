@@ -1,0 +1,203 @@
+Creating test database for alias 'default' ('test_postgres')...
+Found 99 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, rest_framework
+  Apply all migrations: admin, auth, authtoken, clinica, contenttypes, cuentas, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying cuentas.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying authtoken.0001_initial... OK
+  Applying authtoken.0002_auto_20160226_1747... OK
+  Applying authtoken.0003_tokenproxy... OK
+  Applying authtoken.0004_alter_tokenproxy_options... OK
+  Applying clinica.0001_initial... OK
+  Applying clinica.0002_initial... OK
+  Applying sessions.0001_initial...test_paciente_propio_no_se_vincula_a_apoderado_ajeno (tests.test_casos_plan.PS01ApoderadoAjenoTests.test_paciente_propio_no_se_vincula_a_apoderado_ajeno) ... ok
+test_nombre_con_sql_se_guarda_como_texto_literal (tests.test_casos_plan.PS02InyeccionSqlTests.test_nombre_con_sql_se_guarda_como_texto_literal) ... ok
+test_http_redirige_a_https (tests.test_casos_plan.PS04HttpsTests.test_http_redirige_a_https) ... ok
+test_https_no_redirige_y_exige_token (tests.test_casos_plan.PS04HttpsTests.test_https_no_redirige_y_exige_token) ... ok
+test_error_500_no_expone_detalles_ni_texto_clinico (tests.test_casos_plan.PS07ErrorInternoTests.test_error_500_no_expone_detalles_ni_texto_clinico) ... ok
+test_cantidad_fuera_de_rango (tests.test_infraestructura.CargarDatosFicticiosTests.test_cantidad_fuera_de_rango) ... ok
+test_crea_la_cantidad_pedida_con_todas_las_entidades (tests.test_infraestructura.CargarDatosFicticiosTests.test_crea_la_cantidad_pedida_con_todas_las_entidades) ... ok
+test_la_clave_generada_cumple_la_complejidad_y_solo_se_muestra_al_crear (tests.test_infraestructura.CargarDatosFicticiosTests.test_la_clave_generada_cumple_la_complejidad_y_solo_se_muestra_al_crear) ... ok
+test_se_niega_con_debug_false_salvo_forzar (tests.test_infraestructura.CargarDatosFicticiosTests.test_se_niega_con_debug_false_salvo_forzar) ... ok
+test_admin_no_se_publica_con_debug_false (tests.test_seguridad.AdminYSaludTests.test_admin_no_se_publica_con_debug_false) ... ok
+test_admin_se_publica_solo_con_debug_true (tests.test_seguridad.AdminYSaludTests.test_admin_se_publica_solo_con_debug_true) ... ok
+test_rutas_con_nombre (tests.test_seguridad.AdminYSaludTests.test_rutas_con_nombre) ... ok
+test_salud_es_publico (tests.test_seguridad.AdminYSaludTests.test_salud_es_publico) ... ok
+test_salud_no_expone_datos (tests.test_seguridad.AdminYSaludTests.test_salud_no_expone_datos) ... ok
+test_get_de_id_ajeno_es_404 (tests.test_seguridad.AislamientoEntreUsuariasTests.test_get_de_id_ajeno_es_404) ... ok
+test_id_inexistente_tambien_es_404 (tests.test_seguridad.AislamientoEntreUsuariasTests.test_id_inexistente_tambien_es_404) ... ok
+test_listados_solo_incluyen_lo_propio (tests.test_seguridad.AislamientoEntreUsuariasTests.test_listados_solo_incluyen_lo_propio) ... ok
+test_patch_y_put_de_id_ajeno_es_404_y_no_modifican (tests.test_seguridad.AislamientoEntreUsuariasTests.test_patch_y_put_de_id_ajeno_es_404_y_no_modifican) ... ok
+test_quien_es_duena_si_ve_su_recurso (tests.test_seguridad.AislamientoEntreUsuariasTests.test_quien_es_duena_si_ve_su_recurso) ... ok
+test_apoderado_ajeno_en_paciente_es_rechazado (tests.test_seguridad.AsignacionYRelacionesTests.test_apoderado_ajeno_en_paciente_es_rechazado) ... ok
+test_cita_ajena_en_registro_es_rechazada (tests.test_seguridad.AsignacionYRelacionesTests.test_cita_ajena_en_registro_es_rechazada) ... ok
+test_flujo_propio_completo_y_archivado_logico (tests.test_seguridad.AsignacionYRelacionesTests.test_flujo_propio_completo_y_archivado_logico) ... ok
+test_id_de_cliente_se_respeta_y_no_se_puede_cambiar_ni_duplicar (tests.test_seguridad.AsignacionYRelacionesTests.test_id_de_cliente_se_respeta_y_no_se_puede_cambiar_ni_duplicar) ... ok
+test_no_se_puede_reasignar_a_paciente_ajeno_al_editar (tests.test_seguridad.AsignacionYRelacionesTests.test_no_se_puede_reasignar_a_paciente_ajeno_al_editar) ... ok
+test_paciente_ajeno_en_cita_es_rechazado (tests.test_seguridad.AsignacionYRelacionesTests.test_paciente_ajeno_en_cita_es_rechazado) ... ok
+test_propietaria_del_payload_se_ignora (tests.test_seguridad.AsignacionYRelacionesTests.test_propietaria_del_payload_se_ignora) ... ok
+test_telefono_de_apoderado_se_valida (tests.test_seguridad.AsignacionYRelacionesTests.test_telefono_de_apoderado_se_valida) ... ok
+test_delete_sin_token_es_401_y_no_405 (tests.test_seguridad.AutenticacionObligatoriaTests.test_delete_sin_token_es_401_y_no_405)
+La autenticación va antes que el método: no se filtra qué rutas existen. ... ok
+test_sesion_de_django_no_autentica_la_api (tests.test_seguridad.AutenticacionObligatoriaTests.test_sesion_de_django_no_autentica_la_api)
+AUT-06: solo TokenAuthentication; una cookie de sesión no sirve. ... ok
+test_sin_token_responde_401 (tests.test_seguridad.AutenticacionObligatoriaTests.test_sin_token_responde_401) ... ok
+test_token_invalido_responde_401 (tests.test_seguridad.AutenticacionObligatoriaTests.test_token_invalido_responde_401) ... ok
+test_cuerpo_invalido_recibe_el_mismo_error_generico (tests.test_seguridad.LoginTests.test_cuerpo_invalido_recibe_el_mismo_error_generico) ... ok
+test_error_generico_igual_para_clave_mala_y_correo_inexistente (tests.test_seguridad.LoginTests.test_error_generico_igual_para_clave_mala_y_correo_inexistente) ... ok
+test_login_correcto_devuelve_token_y_usuaria (tests.test_seguridad.LoginTests.test_login_correcto_devuelve_token_y_usuaria) ... ok
+test_login_solo_acepta_post (tests.test_seguridad.LoginTests.test_login_solo_acepta_post) ... ok
+test_rate_limit_5_por_minuto_responde_429 (tests.test_seguridad.LoginTests.test_rate_limit_5_por_minuto_responde_429) ... ok
+test_usuaria_inactiva_no_ingresa (tests.test_seguridad.LoginTests.test_usuaria_inactiva_no_ingresa) ... ok
+test_logout_no_afecta_a_otras_usuarias (tests.test_seguridad.LogoutTests.test_logout_no_afecta_a_otras_usuarias) ... ok
+test_logout_revoca_el_token (tests.test_seguridad.LogoutTests.test_logout_revoca_el_token) ... ok
+test_se_puede_volver_a_iniciar_sesion (tests.test_seguridad.LogoutTests.test_se_puede_volver_a_iniciar_sesion) ... ok
+test_delete_de_id_ajeno_tambien_es_405_sin_filtrar_existencia (tests.test_seguridad.SinEliminacionTests.test_delete_de_id_ajeno_tambien_es_405_sin_filtrar_existencia) ... ok
+test_delete_responde_405_y_conserva_los_datos (tests.test_seguridad.SinEliminacionTests.test_delete_responde_405_y_conserva_los_datos) ... ok
+test_delete_sobre_la_coleccion_es_405 (tests.test_seguridad.SinEliminacionTests.test_delete_sobre_la_coleccion_es_405) ... ok
+test_metodos_permitidos_declarados (tests.test_seguridad.SinEliminacionTests.test_metodos_permitidos_declarados) ... ok
+test_lote_mal_formado_responde_400 (tests.test_sync.AutenticacionSyncTests.test_lote_mal_formado_responde_400) ... ok
+test_no_admite_sesion_ni_autenticacion_basica (tests.test_sync.AutenticacionSyncTests.test_no_admite_sesion_ni_autenticacion_basica) ... ok
+test_no_existe_delete_ni_otros_metodos (tests.test_sync.AutenticacionSyncTests.test_no_existe_delete_ni_otros_metodos) ... ok
+test_sin_token_responde_401 (tests.test_sync.AutenticacionSyncTests.test_sin_token_responde_401) ... ok
+test_op_id_de_otra_usuaria_no_se_reutiliza (tests.test_sync.IdempotenciaSyncTests.test_op_id_de_otra_usuaria_no_se_reutiliza) ... sincronizar usuaria=28 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=29 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+ok
+test_op_id_repetido_dentro_del_mismo_lote (tests.test_sync.IdempotenciaSyncTests.test_op_id_repetido_dentro_del_mismo_lote) ... sincronizar usuaria=28 operaciones=2 aplicadas=1 duplicadas=1 conflictos=0 rechazadas=0
+ok
+test_operacion_rechazada_se_puede_corregir_y_reenviar_con_el_mismo_op_id (tests.test_sync.IdempotenciaSyncTests.test_operacion_rechazada_se_puede_corregir_y_reenviar_con_el_mismo_op_id) ... sincronizar usuaria=28 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+sincronizar usuaria=28 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_reenviar_el_mismo_op_id_responde_200_sin_duplicar (tests.test_sync.IdempotenciaSyncTests.test_reenviar_el_mismo_op_id_responde_200_sin_duplicar) ... sincronizar usuaria=28 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=28 operaciones=1 aplicadas=0 duplicadas=1 conflictos=0 rechazadas=0
+ok
+test_un_op_id_repetido_no_vuelve_a_aplicar_datos_distintos (tests.test_sync.IdempotenciaSyncTests.test_un_op_id_repetido_no_vuelve_a_aplicar_datos_distintos) ... sincronizar usuaria=28 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=28 operaciones=1 aplicadas=0 duplicadas=1 conflictos=0 rechazadas=0
+ok
+test_la_respuesta_de_un_rechazo_no_repite_los_datos_enviados (tests.test_sync.LogsSyncTests.test_la_respuesta_de_un_rechazo_no_repite_los_datos_enviados) ... sincronizar usuaria=30 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+ok
+test_los_logs_no_contienen_datos_clinicos (tests.test_sync.LogsSyncTests.test_los_logs_no_contienen_datos_clinicos) ... ok
+test_actualizar_no_altera_la_fecha_de_creacion (tests.test_sync.LwwSyncTests.test_actualizar_no_altera_la_fecha_de_creacion) ... sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_en_el_empate_gana_la_ultima_en_llegar (tests.test_sync.LwwSyncTests.test_en_el_empate_gana_la_ultima_en_llegar) ... sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_gana_la_modificacion_mas_reciente (tests.test_sync.LwwSyncTests.test_gana_la_modificacion_mas_reciente) ... sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_lww_tambien_rige_para_citas_y_registros (tests.test_sync.LwwSyncTests.test_lww_tambien_rige_para_citas_y_registros) ... sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=2 aplicadas=2 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=2 aplicadas=0 duplicadas=0 conflictos=2 rechazadas=0
+ok
+test_una_modificacion_mas_antigua_pierde_y_no_cambia_nada (tests.test_sync.LwwSyncTests.test_una_modificacion_mas_antigua_pierde_y_no_cambia_nada) ... sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=0 duplicadas=0 conflictos=1 rechazadas=0
+sincronizar usuaria=32 operaciones=1 aplicadas=0 duplicadas=1 conflictos=0 rechazadas=0
+ok
+test_hijo_sin_padre_se_rechaza_sin_afectar_al_resto (tests.test_sync.OrdenSyncTests.test_hijo_sin_padre_se_rechaza_sin_afectar_al_resto) ... sincronizar usuaria=34 operaciones=2 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=1
+ok
+test_lote_completo_en_orden_crea_todas_las_entidades (tests.test_sync.OrdenSyncTests.test_lote_completo_en_orden_crea_todas_las_entidades) ... sincronizar usuaria=34 operaciones=4 aplicadas=4 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_lote_desordenado_se_procesa_en_orden_de_dependencias (tests.test_sync.OrdenSyncTests.test_lote_desordenado_se_procesa_en_orden_de_dependencias) ... sincronizar usuaria=34 operaciones=4 aplicadas=4 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_operaciones_de_un_mismo_registro_se_aplican_en_orden_de_envio (tests.test_sync.OrdenSyncTests.test_operaciones_de_un_mismo_registro_se_aplican_en_orden_de_envio) ... sincronizar usuaria=34 operaciones=3 aplicadas=3 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_aceptacion_de_politica_se_asigna_a_la_usuaria_del_token (tests.test_sync.PropiedadSyncTests.test_aceptacion_de_politica_se_asigna_a_la_usuaria_del_token) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_archivar_marca_archivado_sin_borrar (tests.test_sync.PropiedadSyncTests.test_archivar_marca_archivado_sin_borrar) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+ok
+test_datos_invalidos_se_rechazan_por_item (tests.test_sync.PropiedadSyncTests.test_datos_invalidos_se_rechazan_por_item) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=10 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=9
+ok
+test_fk_de_otra_usuaria_se_trata_como_inexistente (tests.test_sync.PropiedadSyncTests.test_fk_de_otra_usuaria_se_trata_como_inexistente) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=37 operaciones=3 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=3
+ok
+test_la_propietaria_del_payload_se_ignora (tests.test_sync.PropiedadSyncTests.test_la_propietaria_del_payload_se_ignora) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+ok
+test_no_existe_operacion_de_eliminacion (tests.test_sync.PropiedadSyncTests.test_no_existe_operacion_de_eliminacion) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+sincronizar usuaria=36 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+sincronizar usuaria=36 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+sincronizar usuaria=36 operaciones=1 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=1
+ok
+test_registro_de_otra_usuaria_no_se_puede_modificar_ni_archivar (tests.test_sync.PropiedadSyncTests.test_registro_de_otra_usuaria_no_se_puede_modificar_ni_archivar) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=37 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=37 operaciones=3 aplicadas=0 duplicadas=0 conflictos=0 rechazadas=3
+ok
+test_una_cita_admite_un_solo_registro_de_sesion (tests.test_sync.PropiedadSyncTests.test_una_cita_admite_un_solo_registro_de_sesion) ... sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=36 operaciones=2 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=1
+ok
+test_devuelve_todos_los_datos_propios_incluidos_los_archivados (tests.test_sync.RestaurarTests.test_devuelve_todos_los_datos_propios_incluidos_los_archivados) ... sincronizar usuaria=38 operaciones=5 aplicadas=5 duplicadas=0 conflictos=0 rechazadas=0
+restaurar usuaria=38
+ok
+test_no_incluye_datos_de_otras_usuarias (tests.test_sync.RestaurarTests.test_no_incluye_datos_de_otras_usuarias) ... sincronizar usuaria=38 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=38 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=38 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+sincronizar usuaria=38 operaciones=1 aplicadas=1 duplicadas=0 conflictos=0 rechazadas=0
+restaurar usuaria=39
+ok
+test_comprueba_conexiones_inactivas (tests.test_base_datos.ConfiguracionPostgresTests.test_comprueba_conexiones_inactivas) ... ok
+test_cursores_del_servidor_solo_se_desactivan_con_pooler (tests.test_base_datos.ConfiguracionPostgresTests.test_cursores_del_servidor_solo_se_desactivan_con_pooler) ... ok
+test_extrae_los_datos_de_la_url_y_decodifica_la_clave (tests.test_base_datos.ConfiguracionPostgresTests.test_extrae_los_datos_de_la_url_y_decodifica_la_clave) ... ok
+test_ignora_parametros_desconocidos (tests.test_base_datos.ConfiguracionPostgresTests.test_ignora_parametros_desconocidos) ... ok
+test_puerto_explicito (tests.test_base_datos.ConfiguracionPostgresTests.test_puerto_explicito) ... ok
+test_respeta_sslmode_y_channel_binding_de_la_url (tests.test_base_datos.ConfiguracionPostgresTests.test_respeta_sslmode_y_channel_binding_de_la_url) ... ok
+test_tls_obligatorio_aunque_la_url_no_lo_indique (tests.test_base_datos.ConfiguracionPostgresTests.test_tls_obligatorio_aunque_la_url_no_lo_indique) ... ok
+test_archivo_invalido_o_clave_corta (tests.test_infraestructura.CifradoRespaldoTests.test_archivo_invalido_o_clave_corta) ... ok
+test_clave_incorrecta_falla (tests.test_infraestructura.CifradoRespaldoTests.test_clave_incorrecta_falla) ... ok
+test_dato_alterado_se_detecta (tests.test_infraestructura.CifradoRespaldoTests.test_dato_alterado_se_detecta) ... ok
+test_ida_y_vuelta (tests.test_infraestructura.CifradoRespaldoTests.test_ida_y_vuelta) ... ok
+test_leer_clave (tests.test_infraestructura.CifradoRespaldoTests.test_leer_clave) ... ok
+test_nonce_distinto_en_cada_respaldo (tests.test_infraestructura.CifradoRespaldoTests.test_nonce_distinto_en_cada_respaldo) ... ok
+test_acepta_clave_compleja (tests.test_infraestructura.ValidadorComplejidadTests.test_acepta_clave_compleja) ... ok
+test_acumula_todos_los_errores (tests.test_infraestructura.ValidadorComplejidadTests.test_acumula_todos_los_errores) ... ok
+test_esta_activo_en_la_configuracion (tests.test_infraestructura.ValidadorComplejidadTests.test_esta_activo_en_la_configuracion) ... ok
+test_rechaza_cada_requisito_faltante (tests.test_infraestructura.ValidadorComplejidadTests.test_rechaza_cada_requisito_faltante) ... ok
+test_texto_de_ayuda (tests.test_infraestructura.ValidadorComplejidadTests.test_texto_de_ayuda) ... ok
+test_cli_falla_sin_clave_o_sin_base (tests.test_infraestructura.VolcadoRespaldoTests.test_cli_falla_sin_clave_o_sin_base) ... ok
+test_cli_respalda_y_descifra (tests.test_infraestructura.VolcadoRespaldoTests.test_cli_respalda_y_descifra) ... ok
+test_entorno_pg_no_pone_la_clave_en_argumentos (tests.test_infraestructura.VolcadoRespaldoTests.test_entorno_pg_no_pone_la_clave_en_argumentos) ... ok
+test_pg_dump_con_error_no_deja_archivo (tests.test_infraestructura.VolcadoRespaldoTests.test_pg_dump_con_error_no_deja_archivo) ... ok
+test_pg_dump_inexistente (tests.test_infraestructura.VolcadoRespaldoTests.test_pg_dump_inexistente) ... ok
+test_respaldar_cifra_el_volcado_en_un_enc (tests.test_infraestructura.VolcadoRespaldoTests.test_respaldar_cifra_el_volcado_en_un_enc) ... ok
+test_url_no_postgres_se_rechaza (tests.test_infraestructura.VolcadoRespaldoTests.test_url_no_postgres_se_rechaza) ... ok
+
+----------------------------------------------------------------------
+Ran 99 tests in 16.078s
+
+OK
+Destroying test database for alias 'default' ('test_postgres')...
+ OK
+System check identified no issues (0 silenced).

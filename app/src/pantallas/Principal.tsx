@@ -1,10 +1,11 @@
 /**
  * Navegación principal tras desbloquear: Agenda (E2), Pacientes/Ficha (E3),
  * Registro (E4), Historial, Borrador (E5) y Formularios (C2/C3).
- * El banner global muestra el estado de sincronización (`useSincronizacion`).
+ * El encabezado muestra una píldora compacta con el estado de sincronización (`useSincronizacion`)
+ * y el botón discreto de cerrar sesión (con confirmación).
  */
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IRepositorioClinico } from '../data/repositorio';
@@ -13,8 +14,8 @@ import type { MotorSync } from '../modules/sincronizacion/motorSync';
 import { obtenerOCrearCitaDeHoy } from '../modules/pacientes-agenda/servicio';
 import { conNotificacionDeCambios } from '../modules/sincronizacion/notificador';
 import { useSincronizacion } from '../modules/sincronizacion/useSincronizacion';
-import { BannerConexion } from '../ui/componentes';
-import { AREA_TACTIL_MINIMA, ESCALA_FUENTE_MAXIMA, colores, espaciado, radios } from '../ui/tema';
+import { Icono, IndicadorSincronizacion, type NombreIcono } from '../ui/componentes';
+import { AREA_TACTIL_MINIMA, colores, espaciado, fuentes, radios, tipografia } from '../ui/tema';
 import { Agenda } from './Agenda';
 import { Borrador } from './Borrador';
 import { ContextoDentroDePrincipal } from './base';
@@ -123,43 +124,83 @@ export function Principal({ repositorio, motor, gestor, sesion, rutaInicial }: P
   const seccion = seccionDe(ruta);
   return pantalla(contenido);
 
+  function confirmarSalida() {
+    Alert.alert('Cerrar sesión', '¿Quieres cerrar tu sesión en este teléfono?', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Cerrar sesión', style: 'destructive', onPress: () => void gestor.cerrarSesion() },
+    ]);
+  }
+
   function pantalla(cuerpo: React.ReactNode) {
     return (
       <ContextoDentroDePrincipal.Provider value>
-      <View style={estilos.raiz} testID="principal">
-        <View style={[estilos.banner, { paddingTop: Math.max(margenes.top, espaciado.xxl) + espaciado.s }]}>
-          <BannerConexion conectado={sync.conectado} pendientes={sync.pendientes} />
+        <View style={estilos.raiz} testID="principal">
+          <View style={[estilos.encabezado, { paddingTop: margenes.top + espaciado.s }]}>
+            <Text style={estilos.marca} accessibilityRole="header" maxFontSizeMultiplier={1.3}>
+              TO Clínica
+            </Text>
+            <View style={estilos.acciones}>
+              <IndicadorSincronizacion conectado={sync.conectado} pendientes={sync.pendientes} />
+              <Pressable
+                onPress={confirmarSalida}
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar sesión"
+                testID="boton-salir"
+                hitSlop={4}
+                style={({ pressed }) => [estilos.salir, pressed && estilos.salirPresionado]}
+              >
+                <Icono nombre="log-out-outline" color={colores.textoSecundario} tamano={22} />
+              </Pressable>
+            </View>
+          </View>
+          {ruta.pantalla !== 'pacientes' && ruta.pantalla !== 'agenda' ? (
+            (
+              <Pressable
+                onPress={irAgenda}
+                accessibilityRole="button"
+                accessibilityLabel="Volver a la agenda"
+                accessibilityHint="Regresa a la agenda del día sin guardar los cambios pendientes"
+                testID="volver-agenda"
+                style={({ pressed }) => [estilos.volver, pressed && estilos.salirPresionado]}
+              >
+                <Icono nombre="arrow-back" color={colores.primario} tamano={20} />
+                <Text style={estilos.textoVolver} maxFontSizeMultiplier={1.5}>
+                  Volver a la agenda
+                </Text>
+              </Pressable>
+            )
+          ) : null}
+          <View style={estilos.cuerpo}>{cuerpo}</View>
+          <View
+            style={[estilos.barra, { paddingBottom: espaciado.s + margenes.bottom }]}
+            accessibilityRole="tablist"
+          >
+            <Pestana
+              titulo="Agenda"
+              icono="calendar-outline"
+              iconoActivo="calendar"
+              activa={seccion === 'agenda'}
+              onPress={irAgenda}
+              testID="nav-agenda"
+            />
+            <Pestana
+              titulo="Pacientes"
+              icono="people-outline"
+              iconoActivo="people"
+              activa={seccion === 'pacientes'}
+              onPress={irPacientes}
+              testID="nav-pacientes"
+            />
+            <Pestana
+              titulo="Informe"
+              icono="document-text-outline"
+              iconoActivo="document-text"
+              activa={seccion === 'informe'}
+              onPress={() => setRuta({ pantalla: 'borrador' })}
+              testID="nav-informe"
+            />
+          </View>
         </View>
-        <View style={estilos.cuerpo}>{cuerpo}</View>
-        <View
-          style={[estilos.barra, { paddingBottom: espaciado.s + margenes.bottom }]}
-          accessibilityRole="tablist"
-        >
-          <Pestana titulo="Agenda" glifo="▦" activa={seccion === 'agenda'} onPress={irAgenda} testID="nav-agenda" />
-          <Pestana
-            titulo="Pacientes"
-            glifo="☺"
-            activa={seccion === 'pacientes'}
-            onPress={irPacientes}
-            testID="nav-pacientes"
-          />
-          <Pestana
-            titulo="Informe"
-            glifo="▤"
-            activa={seccion === 'informe'}
-            onPress={() => setRuta({ pantalla: 'borrador' })}
-            testID="nav-informe"
-          />
-          <Pestana
-            titulo="Salir"
-            accessibilityLabel="Cerrar sesión"
-            glifo="⏻"
-            activa={false}
-            onPress={() => void gestor.cerrarSesion()}
-            testID="nav-salir"
-          />
-        </View>
-      </View>
       </ContextoDentroDePrincipal.Provider>
     );
   }
@@ -182,37 +223,34 @@ export function seccionDe(ruta: Ruta): Seccion {
 
 function Pestana({
   titulo,
-  glifo,
+  icono,
+  iconoActivo,
   activa,
   onPress,
   testID,
-  accessibilityLabel,
 }: {
   titulo: string;
-  glifo: string;
+  icono: NombreIcono;
+  iconoActivo: NombreIcono;
   activa: boolean;
   onPress: () => void;
   testID: string;
-  accessibilityLabel?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? titulo}
+      accessibilityLabel={titulo}
       accessibilityState={{ selected: activa }}
       testID={testID}
       style={estilos.opcion}
     >
       <View style={[estilos.icono, activa && estilos.iconoActivo]}>
-        <Text
-          style={[estilos.glifo, activa && estilos.glifoActivo]}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
-        >
-          {glifo}
-        </Text>
+        <Icono
+          nombre={activa ? iconoActivo : icono}
+          color={activa ? colores.primario : colores.textoSecundario}
+          tamano={22}
+        />
       </View>
       <Text
         style={[estilos.etiquetaPestana, activa && estilos.etiquetaActiva]}
@@ -227,7 +265,33 @@ function Pestana({
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondo },
-  banner: { paddingHorizontal: espaciado.l },
+  encabezado: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: espaciado.l,
+    paddingBottom: espaciado.s,
+    backgroundColor: colores.fondo,
+  },
+  marca: { ...tipografia.cuerpoDestacado, color: colores.primario },
+  acciones: { flexDirection: 'row', alignItems: 'center', gap: espaciado.s },
+  salir: {
+    width: AREA_TACTIL_MINIMA,
+    height: AREA_TACTIL_MINIMA,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radios.completo,
+  },
+  salirPresionado: { backgroundColor: colores.neutroFondo },
+  volver: {
+    minHeight: AREA_TACTIL_MINIMA,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaciado.s,
+    paddingHorizontal: espaciado.l,
+    paddingVertical: espaciado.s,
+  },
+  textoVolver: { ...tipografia.cuerpoDestacado, color: colores.primario, flexShrink: 1 },
   cuerpo: { flex: 1 },
   barra: {
     flexDirection: 'row',
@@ -246,8 +310,6 @@ const estilos = StyleSheet.create({
     borderRadius: radios.completo,
   },
   iconoActivo: { backgroundColor: colores.avatarFondo },
-  glifo: { fontSize: 18, lineHeight: 22, color: colores.textoSecundario },
-  glifoActivo: { color: colores.primario },
-  etiquetaPestana: { fontSize: 12, lineHeight: 16, fontWeight: '500', color: colores.textoSecundario },
-  etiquetaActiva: { fontWeight: '700', color: colores.primario },
+  etiquetaPestana: { fontSize: 12, lineHeight: 16, fontFamily: fuentes.medio, color: colores.textoSecundario },
+  etiquetaActiva: { fontFamily: fuentes.negrita, color: colores.primario },
 });

@@ -61,6 +61,12 @@ class ApoderadoSerializer(BaseSerializer):
     def validate_telefono(self, valor):
         return valor or None
 
+    def validate_nombre(self, valor):
+        valor = valor.strip()
+        if not valor:
+            raise serializers.ValidationError("El nombre es obligatorio.")
+        return valor
+
 
 class PacienteSerializer(BaseSerializer):
     apoderado = RelacionPropia(
@@ -84,6 +90,21 @@ class PacienteSerializer(BaseSerializer):
             "modificado_en",
         ]
         read_only_fields = ["creado_en", "modificado_en"]
+        extra_kwargs = {
+            "antecedentes": {"max_length": 5000},
+            "motivo_consulta": {"max_length": 2000},
+        }
+
+    def validate_nombre(self, valor):
+        valor = valor.strip()
+        if not valor:
+            raise serializers.ValidationError("El nombre es obligatorio.")
+        return valor
+
+    def validate_fecha_nacimiento(self, valor):
+        if valor is not None and valor > timezone.localdate():
+            raise serializers.ValidationError("La fecha de nacimiento no puede ser futura.")
+        return valor
 
 
 class CitaSerializer(BaseSerializer):
@@ -115,6 +136,11 @@ class RegistroSesionSerializer(BaseSerializer):
             "modificado_en",
         ]
         read_only_fields = ["creado_en", "modificado_en"]
+        extra_kwargs = {
+            "observaciones": {"max_length": 5000},
+            "objetivos_cumplidos": {"max_length": 5000},
+            "retroalimentacion_familia": {"max_length": 5000},
+        }
 
     def validate_cita(self, valor):
         if self.instance is not None:

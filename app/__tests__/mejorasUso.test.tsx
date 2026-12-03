@@ -4,7 +4,7 @@ import React from 'react';
 
 import { normalizarFecha } from '../src/modules/pacientes-agenda/validaciones';
 import { Pacientes } from '../src/pantallas/Pacientes';
-import { BannerConexion, TIEMPO_AVISO_SINCRONIZADO_MS } from '../src/ui/componentes';
+import { IndicadorSincronizacion, TIEMPO_AVISO_SINCRONIZADO_MS } from '../src/ui/componentes';
 import { crearRepositorioMemoria } from './ayudas/entorno';
 
 describe('normalizarFecha', () => {
@@ -23,42 +23,42 @@ describe('normalizarFecha', () => {
   });
 });
 
-describe('BannerConexion: «Todo sincronizado» no se queda pegado', () => {
+describe('IndicadorSincronizacion: «Todo sincronizado» no se queda pegado', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
   it('se oculta solo cuando todo está al día', async () => {
-    await render(<BannerConexion conectado pendientes={0} />);
-    expect(screen.getByText(/Todo sincronizado/)).toBeTruthy();
+    await render(<IndicadorSincronizacion conectado pendientes={0} />);
+    expect(screen.getByText(/^Sincronizado$/)).toBeTruthy();
     await act(async () => {
       jest.advanceTimersByTime(TIEMPO_AVISO_SINCRONIZADO_MS + 100);
     });
-    expect(screen.queryByText(/Todo sincronizado/)).toBeNull();
+    expect(screen.queryByText(/^Sincronizado$/)).toBeNull();
   });
 
   it('el aviso de pendientes y el de sin conexión no se ocultan', async () => {
-    const { rerender } = await render(<BannerConexion conectado pendientes={2} />);
+    const { rerender } = await render(<IndicadorSincronizacion conectado pendientes={2} />);
     await act(async () => {
       jest.advanceTimersByTime(TIEMPO_AVISO_SINCRONIZADO_MS * 3);
     });
-    expect(screen.getByText(/Sincronizando 2 cambios/)).toBeTruthy();
-    await rerender(<BannerConexion conectado={false} pendientes={0} />);
+    expect(screen.getByText(/^Sincronizando$/)).toBeTruthy();
+    await rerender(<IndicadorSincronizacion conectado={false} pendientes={0} />);
     await act(async () => {
       jest.advanceTimersByTime(TIEMPO_AVISO_SINCRONIZADO_MS * 3);
     });
-    expect(screen.getByText(/Sin conexión/)).toBeTruthy();
+    expect(screen.getByText('Sin conexión')).toBeTruthy();
   });
 
   it('vuelve a mostrarse tras sincronizar de nuevo', async () => {
-    const { rerender } = await render(<BannerConexion conectado pendientes={0} />);
+    const { rerender } = await render(<IndicadorSincronizacion conectado pendientes={0} />);
     await act(async () => {
       jest.advanceTimersByTime(TIEMPO_AVISO_SINCRONIZADO_MS + 100);
     });
-    expect(screen.queryByText(/Todo sincronizado/)).toBeNull();
-    await rerender(<BannerConexion conectado pendientes={1} />);
-    expect(screen.getByText(/Sincronizando 1 cambio/)).toBeTruthy();
-    await rerender(<BannerConexion conectado pendientes={0} />);
-    expect(screen.getByText(/Todo sincronizado/)).toBeTruthy();
+    expect(screen.queryByText(/^Sincronizado$/)).toBeNull();
+    await rerender(<IndicadorSincronizacion conectado pendientes={1} />);
+    expect(screen.getByText(/^Sincronizando$/)).toBeTruthy();
+    await rerender(<IndicadorSincronizacion conectado pendientes={0} />);
+    expect(screen.getByText(/^Sincronizado$/)).toBeTruthy();
   });
 });
 

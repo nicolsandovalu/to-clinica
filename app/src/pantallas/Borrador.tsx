@@ -19,7 +19,8 @@ import {
   validarRango,
 } from '../modules/informes/pdf';
 import { BotonPrimario, BotonSecundario, CampoTexto, Tarjeta } from '../ui/componentes';
-import { AREA_TACTIL_MINIMA, ESCALA_FUENTE_MAXIMA, colores, espaciado, tipografia } from '../ui/tema';
+import { CampoFecha } from '../ui/selectoresFecha';
+import { AREA_TACTIL_MINIMA, ESCALA_FUENTE_MAXIMA, colores, espaciado, radios, tipografia } from '../ui/tema';
 import { MensajeError, Pantalla, Parrafo, Subtitulo, Titulo } from './base';
 
 export const MENSAJE_ERROR_BORRADOR = 'No se pudo preparar el informe. Inténtalo de nuevo.';
@@ -163,26 +164,22 @@ export function Borrador({ repositorio, pacienteId, profesional, alVolver, depen
       </View>
 
       <Subtitulo>Rango de fechas</Subtitulo>
-      <CampoTexto
-        etiqueta="Fecha de inicio (AAAA-MM-DD)"
-        value={fechaInicio}
-        onChangeText={(t) => {
-          setFechaInicio(t);
+      <CampoFecha
+        etiqueta="Fecha de inicio"
+        valor={fechaInicio}
+        alCambiar={(v) => {
+          setFechaInicio(v);
           limpiarResultado();
         }}
-        keyboardType="numbers-and-punctuation"
-        autoCorrect={false}
         testID="fecha-inicio"
       />
-      <CampoTexto
-        etiqueta="Fecha de fin (AAAA-MM-DD)"
-        value={fechaFin}
-        onChangeText={(t) => {
-          setFechaFin(t);
+      <CampoFecha
+        etiqueta="Fecha de fin"
+        valor={fechaFin}
+        alCambiar={(v) => {
+          setFechaFin(v);
           limpiarResultado();
         }}
-        keyboardType="numbers-and-punctuation"
-        autoCorrect={false}
         testID="fecha-fin"
       />
       <BotonPrimario titulo="Compilar borrador" onPress={() => void compilar()} cargando={ocupado} testID="compilar" />
@@ -282,11 +279,12 @@ const estilos = StyleSheet.create({
     minHeight: AREA_TACTIL_MINIMA,
     justifyContent: 'center',
     paddingHorizontal: espaciado.m,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colores.borde,
+    borderRadius: radios.m,
+    borderWidth: 1,
+    borderColor: colores.bordeSuave,
+    backgroundColor: colores.superficie,
   },
-  opcionActiva: { borderColor: colores.foco },
+  opcionActiva: { borderColor: colores.primario, borderWidth: 2 },
   textoOpcion: { ...tipografia.cuerpo, color: colores.texto },
   destacado: { ...tipografia.cuerpoDestacado, color: colores.texto },
   auxiliar: { ...tipografia.auxiliar, color: colores.textoSecundario },

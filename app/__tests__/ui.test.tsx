@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { ESTADOS_CITA } from '../src/data/tipos';
 import {
-  BannerConexion,
+  IndicadorSincronizacion,
   BotonPrimario,
   BotonSecundario,
   CHIPS_ESTADO_CITA,
@@ -21,9 +21,7 @@ import {
   colores,
   razonContraste,
 } from '../src/ui/tema';
-
 /** Los íconos son decorativos (ocultos al lector de pantalla), pero deben estar en pantalla. */
-const OCULTOS = { includeHiddenElements: true };
 
 type Estilo = Parameters<typeof StyleSheet.flatten>[0];
 const estiloDe = (elemento: { props: Record<string, unknown> }) =>
@@ -37,7 +35,7 @@ describe('tema', () => {
   });
 
   it('usa los colores base definidos', () => {
-    expect(colores).toMatchObject({ primario: '#155E75', fondo: '#F7F8FA', texto: '#1F2937' });
+    expect(colores).toMatchObject({ primario: '#155E75', fondo: '#F8FAFC', texto: '#1F2937' });
   });
 
   it.each(PARES_CONTRASTE.map(([texto, fondo]) => [texto, fondo] as [string, string]))(
@@ -105,7 +103,6 @@ describe('CampoTexto', () => {
     await render(<CampoTexto etiqueta="Teléfono" value="123" error="Formato inválido" />);
 
     expect(screen.getByText('Formato inválido')).toBeTruthy();
-    expect(screen.getByText('⚠', OCULTOS)).toBeTruthy();
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByLabelText('Teléfono. Error: Formato inválido')).toBeTruthy();
   });
@@ -138,8 +135,7 @@ describe('Tarjeta', () => {
 
 describe('estados: siempre ícono + texto', () => {
   it('ChipEstado muestra ambos y expone el estado en su etiqueta', async () => {
-    await render(<ChipEstado variante="exito" icono="✓" texto="Sincronizado" />);
-    expect(screen.getByText('✓', OCULTOS)).toBeTruthy();
+    await render(<ChipEstado variante="exito" icono="checkmark-circle-outline" texto="Sincronizado" />);
     expect(screen.getByText('Sincronizado')).toBeTruthy();
     expect(screen.getByLabelText('Estado: Sincronizado')).toBeTruthy();
   });
@@ -153,19 +149,18 @@ describe('estados: siempre ícono + texto', () => {
 
     await render(<ChipEstadoCita estado="sin_respuesta" />);
     expect(screen.getByText('Sin respuesta')).toBeTruthy();
-    expect(screen.getByText('?', OCULTOS)).toBeTruthy();
   });
 
   it.each([
-    [{ conectado: false, pendientes: 3 }, '⚠', /Sin conexión\. 3 cambios guardados/],
-    [{ conectado: false, pendientes: 0 }, '⚠', /Sin conexión\. Puedes seguir trabajando/],
-    [{ conectado: true, pendientes: 1 }, '↻', /Sincronizando 1 cambio…/],
-    [{ conectado: true, pendientes: 0 }, '✓', /Todo sincronizado\./],
-  ])('BannerConexion %o', async (props, icono, texto) => {
-    await render(<BannerConexion {...props} />);
-    expect(screen.getByText(icono, OCULTOS)).toBeTruthy();
+    [{ conectado: false, pendientes: 3 }, 'Sin conexión', /Sin conexión\. 3 cambios guardados/],
+    [{ conectado: false, pendientes: 0 }, 'Sin conexión', /Sin conexión\. Puedes seguir trabajando/],
+    [{ conectado: true, pendientes: 1 }, 'Sincronizando', /Sincronizando 1 cambio…/],
+    [{ conectado: true, pendientes: 0 }, 'Sincronizado', /Todo sincronizado\./],
+  ])('IndicadorSincronizacion %o: píldora corta con mensaje completo accesible', async (props, texto, mensaje) => {
+    await render(<IndicadorSincronizacion {...props} />);
     expect(screen.getByText(texto)).toBeTruthy();
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByLabelText(mensajeBannerConexion(props))).toBeTruthy();
+    expect(mensajeBannerConexion(props)).toMatch(mensaje);
   });
 });

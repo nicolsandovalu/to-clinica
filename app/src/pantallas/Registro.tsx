@@ -1,6 +1,6 @@
 /** E4 — Registro de sesión: 3 campos independientes con dictado on-device y edición manual. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { IRepositorioClinico } from '../data/repositorio';
 import {
@@ -19,7 +19,7 @@ import {
   guardarSesion,
 } from '../modules/registro/servicio';
 import { formatearFechaHoraCita } from '../modules/pacientes-agenda/whatsapp';
-import { Avatar, BotonPrimario, BotonSecundario, CampoTexto, Tarjeta } from '../ui/componentes';
+import { Avatar, BotonPrimario, BotonSecundario, CampoTexto, Icono, Tarjeta } from '../ui/componentes';
 import { AREA_TACTIL_MINIMA, ESCALA_FUENTE_MAXIMA, colores, espaciado, radios, tipografia } from '../ui/tema';
 import { MensajeError, Pantalla, Parrafo, Titulo } from './base';
 
@@ -45,6 +45,28 @@ export interface PropsRegistro {
   readonly motorDictado?: MotorDictado | null;
 }
 
+/** Punto rojo que pulsa mientras el micrófono escucha. */
+function PuntoPulsante() {
+  const [escala] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    const animacion = Animated.loop(
+      Animated.sequence([
+        Animated.timing(escala, { toValue: 1.6, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(escala, { toValue: 1, duration: 700, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    animacion.start();
+    return () => animacion.stop();
+  }, [escala]);
+  return (
+    <View style={estilos.contenedorPunto} accessibilityElementsHidden importantForAccessibility="no">
+      <Animated.View style={[estilos.halo, { transform: [{ scale: escala }] }]} />
+      <View style={estilos.puntoRojo} />
+    </View>
+  );
+}
+
+/** Botón compacto de dictado: «Dictar» en reposo; píldora roja pulsante mientras escucha. */
 export function BotonDictado({
   campo,
   activo,
@@ -66,19 +88,28 @@ export function BotonDictado({
       accessibilityState={{ disabled: deshabilitado, selected: activo }}
       style={[estilos.botonDictado, activo && estilos.botonDictadoActivo, deshabilitado && estilos.botonInactivo]}
     >
-      <Text
-        style={[estilos.glifoDictado, activo && estilos.textoDictadoActivo, deshabilitado && estilos.textoInactivo]}
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-      >
-        {activo ? '■' : '●'}
-      </Text>
-      <Text
-        style={[estilos.textoDictado, activo && estilos.textoDictadoActivo, deshabilitado && estilos.textoInactivo]}
-        maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
-      >
-        {titulo}
-      </Text>
+      {activo ? (
+        <>
+          <PuntoPulsante />
+          <Text
+            style={[estilos.textoDictado, estilos.textoDictadoActivo]}
+            accessibilityLiveRegion="polite"
+            maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
+          >
+            Escuchando… Toca para detener
+          </Text>
+        </>
+      ) : (
+        <>
+          <Icono nombre="mic-outline" color={deshabilitado ? colores.deshabilitadoTexto : colores.primario} tamano={18} />
+          <Text
+            style={[estilos.textoDictado, deshabilitado && estilos.textoInactivo]}
+            maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}
+          >
+            {titulo}
+          </Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -229,16 +260,12 @@ export function Registro({ repositorio, citaId, alVerSiguiente, motorDictado }: 
       ) : null}
       {CAMPOS_REGISTRO.map(({ clave, etiqueta }) => (
         <Tarjeta key={clave} style={estilos.bloqueCampo}>
-          {campoDictando === clave && estadoDictado.escuchando ? (
-            <Text style={estilos.escuchando} accessibilityLiveRegion="polite" maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
-              ● Escuchando… habla ahora; toca Detener al terminar
-            </Text>
-          ) : null}
           <CampoTexto
             etiqueta={etiqueta}
             value={campos[clave]}
             onChangeText={(texto) => cambiarCampo(clave, texto)}
             multiline
+            maxLength={5000}
             testID={`campo-${clave}`}
           />
           <BotonDictado
@@ -277,8 +304,9 @@ const estilos = StyleSheet.create({
   bloqueCampo: { gap: espaciado.s },
   filaPaciente: { flexDirection: 'row', alignItems: 'center', gap: espaciado.m },
   flexible: { flex: 1 },
-  escuchando: { ...tipografia.etiqueta, color: colores.error },
-  glifoDictado: { fontSize: 14, color: colores.primario },
+  contenedorPunto: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center' },
+  halo: { position: 'absolute', width: 12, height: 12, borderRadius: 6, backgroundColor: colores.errorFondo },
+  puntoRojo: { width: 10, height: 10, borderRadius: 5, backgroundColor: colores.error },
   botonDictado: {
     minHeight: AREA_TACTIL_MINIMA,
     minWidth: AREA_TACTIL_MINIMA,
@@ -287,16 +315,17 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     gap: espaciado.s,
     justifyContent: 'center',
-    paddingHorizontal: espaciado.l,
-    borderRadius: radios.m,
+    paddingHorizontal: espaciado.m,
+    paddingVertical: espaciado.s,
+    borderRadius: radios.completo,
     borderWidth: 1,
     borderColor: colores.primario,
     backgroundColor: colores.superficie,
   },
-  botonDictadoActivo: { backgroundColor: colores.primario },
+  botonDictadoActivo: { backgroundColor: colores.errorFondo, borderColor: colores.error },
   botonInactivo: { borderColor: colores.borde, backgroundColor: colores.deshabilitadoFondo },
   textoDictado: { ...tipografia.cuerpoDestacado, color: colores.primario },
-  textoDictadoActivo: { color: colores.sobrePrimario },
+  textoDictadoActivo: { color: colores.error, flexShrink: 1 },
   textoInactivo: { color: colores.deshabilitadoTexto },
   aviso: {
     padding: espaciado.m,
