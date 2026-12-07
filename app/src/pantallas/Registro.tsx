@@ -15,8 +15,6 @@ import {
   CAMPOS_VACIOS,
   CamposSesion,
   ContextoRegistro,
-  SiguienteCita,
-  buscarSiguienteCita,
   cargarContextoRegistro,
   guardarSesion,
 } from '../modules/registro/servicio';
@@ -43,8 +41,6 @@ export interface PropsRegistro {
   readonly citaId: string;
   /** Vuelve a E2 Agenda. */
   readonly alVerSiguiente: () => void;
-  /** Abre el registro de la siguiente cita del día; si falta, el botón lleva a la agenda. */
-  readonly alIrAlSiguiente?: (citaId: string) => void;
   /** Motor de dictado inyectable; por defecto el nativo (o `null` si no existe). */
   readonly motorDictado?: MotorDictado | null;
 }
@@ -118,7 +114,7 @@ export function BotonDictado({
   );
 }
 
-export function Registro({ repositorio, citaId, alVerSiguiente, alIrAlSiguiente, motorDictado }: PropsRegistro) {
+export function Registro({ repositorio, citaId, alVerSiguiente, motorDictado }: PropsRegistro) {
   const [contexto, setContexto] = useState<ContextoRegistro | null>(null);
   const [campos, setCampos] = useState<CamposSesion>(CAMPOS_VACIOS);
   const [antecedentesVisibles, setAntecedentesVisibles] = useState(false);
@@ -130,7 +126,6 @@ export function Registro({ repositorio, citaId, alVerSiguiente, alIrAlSiguiente,
   const [campoDictando, setCampoDictando] = useState<string | null>(null);
   const [avisoError, setAvisoError] = useState<string | null>(null);
   const [guardada, setGuardada] = useState(false);
-  const [siguiente, setSiguiente] = useState<SiguienteCita | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -205,7 +200,6 @@ export function Registro({ repositorio, citaId, alVerSiguiente, alIrAlSiguiente,
     setError(null);
     try {
       await guardarSesion(repositorio, citaId, campos);
-      setSiguiente(await buscarSiguienteCita(repositorio, citaId).catch(() => null));
       setGuardada(true);
     } catch {
       setError(MENSAJE_ERROR_REGISTRO);
@@ -294,21 +288,11 @@ export function Registro({ repositorio, citaId, alVerSiguiente, alIrAlSiguiente,
           <Text style={estilos.textoExito} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
             {TEXTO_SESION_GUARDADA}
           </Text>
-          {siguiente !== null && alIrAlSiguiente !== undefined ? (
-            <>
-              <Parrafo>
-                Siguiente: {siguiente.paciente.nombre}, {formatearFechaHoraCita(siguiente.cita.fecha_hora)}
-              </Parrafo>
-              <BotonPrimario
-                titulo="Ver siguiente paciente"
-                onPress={() => alIrAlSiguiente(siguiente.cita.id)}
-                testID="ver-siguiente"
-              />
-              <BotonSecundario titulo="Volver a la agenda" onPress={alVerSiguiente} testID="volver-agenda" />
-            </>
-          ) : (
-            <BotonPrimario titulo="Volver a la agenda" onPress={alVerSiguiente} testID="volver-agenda" />
-          )}
+          <BotonSecundario
+            titulo="Ver siguiente paciente"
+            onPress={alVerSiguiente}
+            testID="ver-siguiente"
+          />
         </View>
       ) : null}
     </Pantalla>

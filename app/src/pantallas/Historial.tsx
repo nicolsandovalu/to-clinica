@@ -15,10 +15,6 @@ import { ESCALA_FUENTE_MAXIMA, colores, tipografia } from '../ui/tema';
 import { MensajeError, Pantalla, Parrafo, Titulo } from './base';
 import { CAMPOS_REGISTRO } from './Registro';
 
-/** Orden de lectura validado por la PO (H2, PU-01): objetivos, familia y observaciones. */
-export const ORDEN_HISTORIAL = ['objetivos_cumplidos', 'retroalimentacion_familia', 'observaciones'] as const;
-const CAMPOS_HISTORIAL = ORDEN_HISTORIAL.map((k) => CAMPOS_REGISTRO.find((c) => c.clave === k)!);
-
 export const TEXTO_SIN_SESIONES_HISTORIAL = 'Sin sesiones registradas';
 export const MENSAJE_ERROR_HISTORIAL = 'No se pudo cargar el historial. Inténtalo de nuevo.';
 export const TEXTO_SYNC = { pendiente: 'Pendiente de sincronizar', sincronizado: 'Sincronizada' } as const;
@@ -140,10 +136,9 @@ export function Historial({ repositorio, pacienteId, alVolver }: PropsHistorial)
               />
             ) : (
               <>
-                {CAMPOS_HISTORIAL.map(({ clave, etiqueta }) => (
+                {CAMPOS_REGISTRO.map(({ clave, etiqueta }) => (
                   <Parrafo key={clave}>
-                    <Text style={{ fontWeight: '700' }}>{etiqueta}: </Text>
-                    {r[clave].length > 0 ? r[clave] : '—'}
+                    {etiqueta}: {r[clave].length > 0 ? r[clave] : '—'}
                   </Parrafo>
                 ))}
                 <BotonSecundario

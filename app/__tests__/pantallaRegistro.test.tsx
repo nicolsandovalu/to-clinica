@@ -87,41 +87,8 @@ describe('pantalla Registro', () => {
     const guardado = await repo.obtenerRegistroSesionPorCita(cita.id);
     expect(guardado).toMatchObject({ observaciones: 'Buena disposición', objetivos_cumplidos: 'Agarre trípode' });
 
-    // Sin más citas ese día, el botón principal lleva directo a la agenda (R-02).
-    expect(screen.queryByTestId('ver-siguiente')).toBeNull();
-    expect(screen.getByText('Volver a la agenda')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('volver-agenda'));
-    expect(alVerSiguiente).toHaveBeenCalledTimes(1);
-  });
-
-  it('si queda otra cita ese día, ofrece «Ver siguiente paciente» con su nombre y la abre', async () => {
-    const { repo, cita } = await prepararCita();
-    const otro = await repo.crearPaciente({ propietaria_id: '1', nombre: 'Segundo Paciente', antecedentes: '' });
-    const cita2 = await repo.crearCita({ paciente_id: otro.id, fecha_hora: '2026-03-02T16:00:00.000Z' });
-    const alIr = jest.fn();
-    await render(
-      <Registro repositorio={repo} citaId={cita.id} alVerSiguiente={jest.fn()} alIrAlSiguiente={alIr} motorDictado={crearMotorFalso()} />,
-    );
-    await screen.findByText('Paciente Ficticio');
-    await fireEvent.press(screen.getByTestId('guardar-sesion'));
-    expect(await screen.findByText(/Siguiente: Segundo Paciente/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId('ver-siguiente'));
-    expect(alIr).toHaveBeenCalledWith(cita2.id);
-    expect(screen.getByTestId('volver-agenda')).toBeTruthy();
-  });
-
-  it('no ofrece como siguiente una cita cancelada o ya registrada', async () => {
-    const { repo, cita } = await prepararCita();
-    const otro = await repo.crearPaciente({ propietaria_id: '1', nombre: 'Tercero', antecedentes: '' });
-    const cancelada = await repo.crearCita({ paciente_id: otro.id, fecha_hora: '2026-03-02T16:00:00.000Z' });
-    await repo.actualizarCita(cancelada.id, { estado: 'cancelada' });
-    await render(
-      <Registro repositorio={repo} citaId={cita.id} alVerSiguiente={jest.fn()} alIrAlSiguiente={jest.fn()} motorDictado={crearMotorFalso()} />,
-    );
-    await screen.findByText('Paciente Ficticio');
-    await fireEvent.press(screen.getByTestId('guardar-sesion'));
-    await screen.findByText(TEXTO_SESION_GUARDADA);
-    expect(screen.queryByTestId('ver-siguiente')).toBeNull();
+    expect(alVerSiguiente).toHaveBeenCalledTimes(1);
   });
 
   it('sin motor de dictado avisa y deja el teclado disponible', async () => {

@@ -84,15 +84,7 @@ export function Principal({ repositorio, motor, gestor, sesion, rutaInicial }: P
       );
       break;
     case 'registro':
-      contenido = (
-        <Registro
-          key={ruta.citaId}
-          repositorio={repo}
-          citaId={ruta.citaId}
-          alVerSiguiente={irAgenda}
-          alIrAlSiguiente={(citaId) => setRuta({ pantalla: 'registro', citaId })}
-        />
-      );
+      contenido = <Registro repositorio={repo} citaId={ruta.citaId} alVerSiguiente={irAgenda} />;
       break;
     case 'historial':
       contenido = <Historial repositorio={repo} pacienteId={ruta.pacienteId} alVolver={irPacientes} />;
