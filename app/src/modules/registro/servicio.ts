@@ -1,5 +1,6 @@
 /** Registro de sesión e historial sobre el repositorio local. Sin DELETE: solo archivado lógico. */
 import { ErrorRepositorio, type IRepositorioClinico } from '../../data/repositorio';
+import { limitesDelDia } from '../pacientes-agenda/servicio';
 import type { Cita, EstadoSync, Paciente, RegistroSesion } from '../../data/tipos';
 
 export interface CamposSesion {
@@ -85,4 +86,30 @@ export function editarSesionHistorica(
   campos: CamposSesion,
 ): Promise<RegistroSesion> {
   return repo.actualizarRegistroSesion(registroId, campos);
+}
+
+/** Siguiente cita del mismo día, aún sin sesión registrada y sin cancelar; `null` si no queda ninguna. */
+export interface SiguienteCita {
+  readonly cita: Cita;
+  readonly paciente: Paciente;
+}
+
+export async function buscarSiguienteCita(
+  repo: IRepositorioClinico,
+  citaId: string,
+): Promise<SiguienteCita | null> {
+  const actual = await repo.obtenerCita(citaId);
+  if (actual === null) return null;
+  const { desde, hasta } = limitesDelDia(new Date(actual.fecha_hora));
+  const citas = (await repo.listarCitasEntre(desde, hasta))
+    .filter((c) => c.id !== actual.id && c.estado !== 'cancelada' && c.fecha_hora > actual.fecha_hora)
+    .sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora));
+  for (const cita of citas) {
+    const paciente = await repo.obtenerPaciente(cita.paciente_id);
+    if (paciente === null || paciente.archivado) continue;
+    const registro = await repo.obtenerRegistroSesionPorCita(cita.id);
+    if (registro !== null && !registro.archivado) continue;
+    return { cita, paciente };
+  }
+  return null;
 }
