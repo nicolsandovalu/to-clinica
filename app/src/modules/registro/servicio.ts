@@ -35,8 +35,28 @@ export async function cargarContextoRegistro(
   return { cita, paciente, registro: registro !== null && !registro.archivado ? registro : null };
 }
 
+export const MENSAJE_SESION_VACIA = 'Escribe o dicta al menos un campo antes de guardar la sesión.';
+
+/** Se lanza al guardar una sesión sin texto en ninguna de las tres categorías (D-13). */
+export class ErrorSesionVacia extends Error {
+  constructor() {
+    super(MENSAJE_SESION_VACIA);
+    this.name = 'ErrorSesionVacia';
+  }
+}
+
+/** Verdadero si las tres categorías están vacías o solo tienen espacios. */
+export function esSesionVacia(campos: CamposSesion): boolean {
+  return (
+    campos.observaciones.trim() === '' &&
+    campos.objetivos_cumplidos.trim() === '' &&
+    campos.retroalimentacion_familia.trim() === ''
+  );
+}
+
 /**
  * Guarda la sesión de una cita: crea el registro o, si ya existe, lo edita.
+ * Rechaza con `ErrorSesionVacia` si las tres categorías están vacías (D-13).
  * El repositorio encola la operación en `cola_sync` en la misma transacción.
  */
 export async function guardarSesion(
@@ -44,6 +64,7 @@ export async function guardarSesion(
   citaId: string,
   campos: CamposSesion,
 ): Promise<RegistroSesion> {
+  if (esSesionVacia(campos)) throw new ErrorSesionVacia();
   const existente = await repo.obtenerRegistroSesionPorCita(citaId);
   if (existente !== null) return repo.actualizarRegistroSesion(existente.id, campos);
   try {
