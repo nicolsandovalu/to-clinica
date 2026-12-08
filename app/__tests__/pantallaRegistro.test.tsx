@@ -10,6 +10,7 @@ import {
   Registro,
   TEXTO_SESION_GUARDADA,
 } from '../src/pantallas/Registro';
+import { MENSAJE_SESION_VACIA } from '../src/modules/registro/servicio';
 import { crearRepositorioMemoria } from './ayudas/entorno';
 
 interface MotorFalso extends MotorDictado {
@@ -103,6 +104,7 @@ describe('pantalla Registro', () => {
       <Registro repositorio={repo} citaId={cita.id} alVerSiguiente={jest.fn()} alIrAlSiguiente={alIr} motorDictado={crearMotorFalso()} />,
     );
     await screen.findByText('Paciente Ficticio');
+    await fireEvent.changeText(screen.getByTestId('campo-observaciones'), 'Texto de prueba');
     await fireEvent.press(screen.getByTestId('guardar-sesion'));
     expect(await screen.findByText(/Siguiente: Segundo Paciente/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId('ver-siguiente'));
@@ -119,6 +121,7 @@ describe('pantalla Registro', () => {
       <Registro repositorio={repo} citaId={cita.id} alVerSiguiente={jest.fn()} alIrAlSiguiente={jest.fn()} motorDictado={crearMotorFalso()} />,
     );
     await screen.findByText('Paciente Ficticio');
+    await fireEvent.changeText(screen.getByTestId('campo-observaciones'), 'Texto de prueba');
     await fireEvent.press(screen.getByTestId('guardar-sesion'));
     await screen.findByText(TEXTO_SESION_GUARDADA);
     expect(screen.queryByTestId('ver-siguiente')).toBeNull();
@@ -162,9 +165,26 @@ describe('pantalla Registro', () => {
     await render(<Registro repositorio={repo} citaId={cita.id} alVerSiguiente={jest.fn()} motorDictado={crearMotorFalso()} />);
     await screen.findByText('Paciente Ficticio');
 
+    await fireEvent.changeText(screen.getByTestId('campo-observaciones'), 'Texto de prueba');
     await fireEvent.press(screen.getByTestId('guardar-sesion'));
     expect(await screen.findByText(MENSAJE_ERROR_REGISTRO)).toBeTruthy();
     expect(screen.queryByText(TEXTO_SESION_GUARDADA)).toBeNull();
     expect(screen.queryByText(/detalle/)).toBeNull();
+  });
+
+  it('D-13: con los tres campos vacíos no guarda y pide escribir o dictar algo', async () => {
+    const { repo, cita } = await prepararCita();
+    await render(<Registro repositorio={repo} citaId={cita.id} alVerSiguiente={jest.fn()} motorDictado={crearMotorFalso()} />);
+    await screen.findByText('Paciente Ficticio');
+
+    await fireEvent.press(screen.getByTestId('guardar-sesion'));
+    expect(await screen.findByText(MENSAJE_SESION_VACIA)).toBeTruthy();
+    expect(screen.queryByText(TEXTO_SESION_GUARDADA)).toBeNull();
+    expect(await repo.obtenerRegistroSesionPorCita(cita.id)).toBeNull();
+
+    await fireEvent.changeText(screen.getByTestId('campo-observaciones'), '   ');
+    await fireEvent.press(screen.getByTestId('guardar-sesion'));
+    expect(await screen.findByText(MENSAJE_SESION_VACIA)).toBeTruthy();
+    expect(await repo.obtenerRegistroSesionPorCita(cita.id)).toBeNull();
   });
 });
