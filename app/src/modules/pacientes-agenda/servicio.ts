@@ -6,6 +6,8 @@ export interface CitaConPaciente {
   readonly cita: Cita;
   readonly paciente: Paciente;
   readonly apoderado: Apoderado | null;
+  /** Verdadero si la cita ya tiene una sesión registrada y activa (D-14). */
+  readonly sesionRegistrada: boolean;
 }
 
 /** Límites [inicio, fin) del día local de `ref`, en ISO UTC. */
@@ -34,7 +36,8 @@ export async function listarCitasDelDia(
     if (paciente === undefined || paciente.archivado) continue;
     const apoderado =
       paciente.apoderado_id === null ? null : (apoderadoPorId.get(paciente.apoderado_id) ?? null);
-    resultado.push({ cita, paciente, apoderado });
+    const registro = await repo.obtenerRegistroSesionPorCita(cita.id);
+    resultado.push({ cita, paciente, apoderado, sesionRegistrada: registro !== null && !registro.archivado });
   }
   return resultado.sort((a, b) => a.cita.fecha_hora.localeCompare(b.cita.fecha_hora));
 }
