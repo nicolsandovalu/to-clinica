@@ -148,7 +148,12 @@ export function Principal({ repositorio, motor, gestor, sesion, rutaInicial }: P
               TO Clínica
             </Text>
             <View style={estilos.acciones}>
-              <IndicadorSincronizacion conectado={sync.conectado} pendientes={sync.pendientes} />
+              <IndicadorSincronizacion
+                conectado={sync.conectado}
+                pendientes={sync.pendientes}
+                sincronizando={sync.sincronizando}
+                hayError={sync.ultimoError !== null}
+              />
               <Pressable
                 onPress={confirmarSalida}
                 accessibilityRole="button"
