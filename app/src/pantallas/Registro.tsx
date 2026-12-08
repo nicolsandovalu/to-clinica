@@ -18,6 +18,7 @@ import {
   SiguienteCita,
   buscarSiguienteCita,
   cargarContextoRegistro,
+  ErrorSesionVacia,
   guardarSesion,
 } from '../modules/registro/servicio';
 import { formatearFechaHoraCita } from '../modules/pacientes-agenda/whatsapp';
@@ -207,8 +208,8 @@ export function Registro({ repositorio, citaId, alVerSiguiente, alIrAlSiguiente,
       await guardarSesion(repositorio, citaId, campos);
       setSiguiente(await buscarSiguienteCita(repositorio, citaId).catch(() => null));
       setGuardada(true);
-    } catch {
-      setError(MENSAJE_ERROR_REGISTRO);
+    } catch (e) {
+      setError(e instanceof ErrorSesionVacia ? e.message : MENSAJE_ERROR_REGISTRO);
     } finally {
       setGuardando(false);
     }

@@ -29,6 +29,8 @@ import {
 } from '../ui/tema';
 import { MensajeError, Pantalla, Parrafo, Titulo } from './base';
 
+export const TEXTO_SESION_REGISTRADA = 'Sesión registrada';
+const CHIP_SESION_REGISTRADA = { variante: 'exito', icono: 'document-text-outline', texto: TEXTO_SESION_REGISTRADA } as const;
 export const TEXTO_SIN_TELEFONO = 'Agregar teléfono del apoderado';
 export const MENSAJE_ERROR_AGENDA = 'No se pudo actualizar la agenda. Inténtalo de nuevo.';
 
@@ -215,6 +217,11 @@ export function Agenda({ repositorio, alRegistrarSesion, dia, alIrAPacientes, al
                 {item.paciente.nombre}
               </Text>
             </View>
+            {item.sesionRegistrada ? (
+              <View style={estilos.filaSesion} testID={`sesion-registrada-${item.cita.id}`}>
+                <ChipEstado {...CHIP_SESION_REGISTRADA} />
+              </View>
+            ) : null}
             <BotonPrimario
               titulo="Registrar sesión"
               icono="mic-outline"
@@ -273,6 +280,7 @@ const estilos = StyleSheet.create({
   hora: { fontFamily: fuentes.negrita, fontSize: 28, lineHeight: 36, color: colores.primario },
   nombre: { ...tipografia.cuerpoDestacado, color: colores.texto },
   encabezadoCita: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espaciado.m },
+  filaSesion: { flexDirection: 'row' },
   filaPaciente: { flexDirection: 'row', alignItems: 'center', gap: espaciado.m },
   flexible: { flex: 1 },
   insignia: {

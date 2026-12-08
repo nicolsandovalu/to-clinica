@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import React from 'react';
 import { Linking } from 'react-native';
 
-import { Agenda, MENSAJE_ERROR_AGENDA, TEXTO_SIN_TELEFONO } from '../src/pantallas/Agenda';
+import { Agenda, MENSAJE_ERROR_AGENDA, TEXTO_SESION_REGISTRADA, TEXTO_SIN_TELEFONO } from '../src/pantallas/Agenda';
 import { crearRepositorioMemoria } from './ayudas/entorno';
 
 const DIA = new Date(2026, 2, 2, 9, 0, 0);
@@ -113,5 +113,15 @@ describe('pantalla Agenda', () => {
 
     expect(await screen.findByText(MENSAJE_ERROR_AGENDA)).toBeTruthy();
     expect(screen.queryByText(/detalle interno/)).toBeNull();
+  });
+
+  it('D-14: marca «Sesión registrada» solo en las citas que ya tienen sesión', async () => {
+    const { repo, citaManana, citaTarde } = await prepararAgenda();
+    await repo.crearRegistroSesion({ cita_id: citaManana.id, observaciones: 'Sesión hecha' });
+    await render(<Agenda repositorio={repo} alRegistrarSesion={jest.fn()} dia={DIA} />);
+
+    expect(await screen.findByTestId(`sesion-registrada-${citaManana.id}`)).toBeTruthy();
+    expect(screen.queryByTestId(`sesion-registrada-${citaTarde.id}`)).toBeNull();
+    expect(screen.getAllByText(TEXTO_SESION_REGISTRADA)).toHaveLength(1);
   });
 });

@@ -8,6 +8,11 @@ import type { IRepositorioClinico } from '../../data/repositorio';
 import type { Paciente } from '../../data/tipos';
 import { listarHistorial, type EntradaHistorial } from '../registro/servicio';
 
+/** «1 sesión» / «2 sesiones» (D-12). */
+export function textoSesiones(total: number): string {
+  return total === 1 ? '1 sesión' : `${total} sesiones`;
+}
+
 export const TEXTO_SIN_SESIONES_RANGO = 'No hay sesiones registradas en el rango seleccionado';
 
 export const CATEGORIAS_EVOLUCION = [
@@ -254,7 +259,7 @@ export function construirHtml(b: BorradorInforme): string {
     `<p class="meta">Profesional: ${escaparHtml(b.profesional)}</p>`,
     `<p class="meta">Período: ${escaparHtml(formatearFecha(b.fecha_inicio))} al ${escaparHtml(
       formatearFecha(b.fecha_fin),
-    )} (${escaparHtml(String(b.total_sesiones))} sesiones)</p>`,
+    )} (${escaparHtml(textoSesiones(b.total_sesiones))})</p>`,
     `<p class="meta">Emitido el ${escaparHtml(formatearFecha(b.emitido_en))}</p>`,
   ].join('');
 

@@ -156,6 +156,10 @@ describe('estados: siempre ícono + texto', () => {
     [{ conectado: false, pendientes: 0 }, 'Sin conexión', /Sin conexión\. Puedes seguir trabajando/],
     [{ conectado: true, pendientes: 1 }, 'Sincronizando', /Sincronizando 1 cambio…/],
     [{ conectado: true, pendientes: 0 }, 'Sincronizado', /Todo sincronizado\./],
+    // D-11: «Sincronizando» solo mientras se envía de verdad.
+    [{ conectado: true, pendientes: 2, sincronizando: true }, 'Sincronizando', /Sincronizando 2 cambios…/],
+    [{ conectado: true, pendientes: 2, sincronizando: false }, 'Por sincronizar', /2 cambios por enviar/],
+    [{ conectado: true, pendientes: 1, sincronizando: false, hayError: true }, 'Reintentando', /1 cambio sin enviar al servidor; la app reintentará sola/],
   ])('IndicadorSincronizacion %o: píldora corta con mensaje completo accesible', async (props, texto, mensaje) => {
     await render(<IndicadorSincronizacion {...props} />);
     expect(screen.getByText(texto)).toBeTruthy();
