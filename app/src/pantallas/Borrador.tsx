@@ -16,6 +16,7 @@ import {
   eliminarItem,
   formatearFecha,
   generarYCompartirPdf,
+  textoSesiones,
   validarRango,
 } from '../modules/informes/pdf';
 import { BotonPrimario, BotonSecundario, CampoTexto, Tarjeta } from '../ui/componentes';
@@ -56,6 +57,9 @@ export function Borrador({ repositorio, pacienteId, profesional, alVolver, depen
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  /** Nombre y título que se imprimen en el PDF; parte con el dato de la cuenta y la usuaria puede corregirlo (D-12). */
+  const [nombreProfesional, setNombreProfesional] = useState(profesional);
+  const profesionalFinal = nombreProfesional.trim() === '' ? profesional : nombreProfesional.trim();
 
   useEffect(() => {
     let activo = true;
@@ -97,7 +101,7 @@ export function Borrador({ repositorio, pacienteId, profesional, alVolver, depen
         seleccionado,
         fechaInicio,
         fechaFin,
-        profesional,
+        profesionalFinal,
       );
       setBorrador(resultado);
       setSinSesiones(resultado === null);
@@ -114,7 +118,7 @@ export function Borrador({ repositorio, pacienteId, profesional, alVolver, depen
     setError(null);
     setAviso(null);
     try {
-      const resultado = await generarYCompartirPdf(borrador, dependenciasPdf);
+      const resultado = await generarYCompartirPdf({ ...borrador, profesional: profesionalFinal }, dependenciasPdf);
       if (resultado === 'no_disponible') setAviso(MENSAJE_PDF_NO_DISPONIBLE);
     } catch {
       setError(MENSAJE_ERROR_PDF);
@@ -182,6 +186,14 @@ export function Borrador({ repositorio, pacienteId, profesional, alVolver, depen
         }}
         testID="fecha-fin"
       />
+      <CampoTexto
+        etiqueta="Nombre y título del profesional (aparece en el PDF)"
+        value={nombreProfesional}
+        onChangeText={setNombreProfesional}
+        maxLength={120}
+        autoCapitalize="words"
+        testID="campo-profesional"
+      />
       <BotonPrimario titulo="Compilar borrador" onPress={() => void compilar()} cargando={ocupado} testID="compilar" />
 
       {sinSesiones ? (
@@ -196,9 +208,9 @@ export function Borrador({ repositorio, pacienteId, profesional, alVolver, depen
             <Text style={estilos.destacado} maxFontSizeMultiplier={ESCALA_FUENTE_MAXIMA}>
               {borrador.paciente_nombre}
             </Text>
-            <Parrafo>{`Profesional: ${borrador.profesional}`}</Parrafo>
+            <Parrafo>{`Profesional: ${profesionalFinal}`}</Parrafo>
             <Parrafo>
-              {`Período: ${formatearFecha(borrador.fecha_inicio)} al ${formatearFecha(borrador.fecha_fin)} · ${borrador.total_sesiones} sesiones`}
+              {`Período: ${formatearFecha(borrador.fecha_inicio)} al ${formatearFecha(borrador.fecha_fin)} · ${textoSesiones(borrador.total_sesiones)}`}
             </Parrafo>
           </Tarjeta>
 
