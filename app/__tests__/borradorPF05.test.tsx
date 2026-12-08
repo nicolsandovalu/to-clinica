@@ -49,4 +49,19 @@ describe('PF-05 borrador de informe', () => {
     await fireEvent.press(screen.getByTestId('generar-pdf'));
     expect(pdf.imprimirAArchivo).not.toHaveBeenCalled();
   });
+
+  it('D-12: el PDF lleva el nombre escrito por la usuaria y «1 sesión» en singular', async () => {
+    const { pdf } = await preparar();
+    await fireEvent.changeText(screen.getByTestId('campo-profesional'), 'Nathaly Berríos, Terapeuta Ocupacional');
+    await fireEvent.press(screen.getByTestId('compilar'));
+    expect(await screen.findByTestId('encabezado-informe')).toBeTruthy();
+    expect(screen.getByText(/Profesional: Nathaly Berríos, Terapeuta Ocupacional/)).toBeTruthy();
+    expect(screen.getByText(/· 1 sesión$/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('generar-pdf'));
+    await waitFor(() => expect(pdf.imprimirAArchivo).toHaveBeenCalled());
+    const html = pdf.imprimirAArchivo.mock.calls[0]?.[0] ?? '';
+    expect(html).toContain('Profesional: Nathaly Berríos, Terapeuta Ocupacional');
+    expect(html).toContain('(1 sesión)');
+    expect(html).not.toContain('1 sesiones');
+  });
 });
