@@ -277,16 +277,23 @@ interface PropsBannerConexion {
   readonly conectado: boolean;
   /** Cambios guardados localmente que aún no llegan al servidor. */
   readonly pendientes: number;
+  /** `false` si hay pendientes pero en este momento no se está enviando nada (D-11). Por defecto se asume que sí. */
+  readonly sincronizando?: boolean;
+  /** `true` si el último intento de envío falló y la app esperará para reintentar (D-11). */
+  readonly hayError?: boolean;
 }
 
-export function mensajeBannerConexion({ conectado, pendientes }: PropsBannerConexion): string {
+export function mensajeBannerConexion({ conectado, pendientes, sincronizando, hayError }: PropsBannerConexion): string {
   const cambios = pendientes === 1 ? '1 cambio' : `${pendientes} cambios`;
   if (!conectado) {
     return pendientes > 0
       ? `Sin conexión. ${cambios} guardados en este teléfono; se enviarán al reconectar.`
       : 'Sin conexión. Puedes seguir trabajando; todo se guarda en este teléfono.';
   }
-  return pendientes > 0 ? `Sincronizando ${cambios}…` : 'Todo sincronizado.';
+  if (pendientes === 0) return 'Todo sincronizado.';
+  if (hayError === true) return `${cambios} sin enviar al servidor; la app reintentará sola.`;
+  if (sincronizando === false) return `${cambios} por enviar al servidor.`;
+  return `Sincronizando ${cambios}…`;
 }
 
 /** Tiempo que se muestra «Sincronizado» antes de ocultarse solo. */
@@ -312,12 +319,22 @@ export function IndicadorSincronizacion(props: PropsBannerConexion) {
 }
 
 function PildoraSync(props: PropsBannerConexion) {
-  const variante: VarianteSemantica = !props.conectado
+  const conError = props.conectado && props.pendientes > 0 && props.hayError === true;
+  const enEspera = props.conectado && props.pendientes > 0 && !conError && props.sincronizando === false;
+  const variante: VarianteSemantica = !props.conectado || conError
     ? 'advertencia'
     : props.pendientes > 0
       ? 'info'
       : 'exito';
-  const texto = !props.conectado ? 'Sin conexión' : props.pendientes > 0 ? 'Sincronizando' : 'Sincronizado';
+  const texto = !props.conectado
+    ? 'Sin conexión'
+    : conError
+      ? 'Reintentando'
+      : enEspera
+        ? 'Por sincronizar'
+        : props.pendientes > 0
+          ? 'Sincronizando'
+          : 'Sincronizado';
   const { texto: color, fondo } = coloresSemanticos[variante];
   return (
     <View
