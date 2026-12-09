@@ -143,8 +143,9 @@ Arquitectura: app móvil (EAS Build) → API Django en Render → PostgreSQL en 
 | API desplegada en `https://to-clinica-api.onrender.com` y usada con Neon (mediciones del 02-12) | ✔ |
 | `GET /salud/` responde 200 en los registros de Render (08-12) | ✔ |
 | HTTP redirige a HTTPS (301) (08-12) | ✔ |
-| Último despliegue revisado: commit `c9b1a75` del 23-11. No incluye la migración `0003`, las validaciones nuevas ni las librerías actualizadas | ⏳ volver a desplegar |
-| Captura del registro de despliegue sin errores | ⏳ |
+| Despliegue manual del commit `61cd61c` (solicitud n.º 3) activo el 08-12 a las 22:12; `/salud/` respondió `{"estado":"ok"}` después | ✔ |
+| Inicio de sesión y sincronización sobre esa versión | ⏳ |
+| Captura del registro detallado del despliegue | ⏳ |
 
 Los pasos siguientes sirven para reproducir el despliegue desde cero.
 
@@ -212,7 +213,7 @@ Para cerrar este paso falta: generar un respaldo real, descifrarlo, restaurarlo 
 |---|---|---|---|
 | 1 | Plan gratuito: la API se suspende sin uso | Esperar el primer acceso; evaluar plan de pago o monitoreo de `/salud/` | Antes del uso real |
 | 2 | Respaldo y restauración sin probar con datos reales de la base | Sección 6 | Antes del uso real |
-| 3 | Librerías del backend actualizadas a Django 6.1.1, DRF 3.18.2 y cryptography 50.0.0 (08-12: 108 pruebas aprobadas y `pip-audit` sin avisos) | Desplegar en Render | Antes del uso real |
+| 3 | Librerías del backend actualizadas y desplegadas el 08-12 | Verificar inicio de sesión y sincronización | Antes del uso real |
 | 4 | Líneas largas que marca `flake8` | Dividirlas | Siguiente cambio |
 | 5 | Identificador Android `com.anonymous.toclinica` | Definir uno propio. Cambiarlo crea otra app para Android: sincronizar los datos antes y restaurarlos en la nueva | Antes de publicar |
 | 6 | Textos de permisos de micrófono y dictado para iOS en inglés (`app.json`) | Traducirlos | Antes de publicar en iOS |
