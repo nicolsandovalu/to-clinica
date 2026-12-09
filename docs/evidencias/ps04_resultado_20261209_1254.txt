@@ -1,0 +1,8 @@
+PS-04  09-12-2026 12:54
+Emulador: sdk_gphone64_x86_64 / Android 17
+adb root: restarting adbd as root
+Archivo: /data/data/com.anonymous.toclinica/files/SQLite/to_clinica.db
+to_clinica.db: 315392 bytes; primeros bytes: F4-8D-D1-04-49-E0-1F-87-42-5F-C6-55-B4-8A-6C-43; cabecera SQLite sin cifrar: False
+Texto 'Paciente Ficticio' legible en los archivos: False
+NO ABRE SIN CLAVE: file is not a database
+Copia temporal eliminada.
